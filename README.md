@@ -1,35 +1,68 @@
+<a id="top"></a>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/banner-dark.svg">
+  <img src="./assets/decor/banner-light.svg" width="100%" alt="Reader in All Time —— 一本一本读下去，也把时间一页一页留下来。">
+</picture>
+
 <div align="center">
-
-# 📚 Reader in All Time
-
-**A quiet archive of books, ideas, and the years they accompanied.**
-
-一本一本读下去，也把时间一页一页留下来。
 
 <br>
 
-![Books](https://img.shields.io/badge/Books-30-6F4E37?style=flat-square)
-![2025](https://img.shields.io/badge/2025-18_books-8B6F47?style=flat-square)
-![2026](https://img.shields.io/badge/2026-12_read-A68A64?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Reading-5E7D63?style=flat-square)
+![Books](https://img.shields.io/badge/藏书-30_本-6F4E37?style=flat-square)
+![2025](https://img.shields.io/badge/2025-18_本-8B6F47?style=flat-square)
+![2026](https://img.shields.io/badge/2026-12_本-A68A64?style=flat-square)
+![Status](https://img.shields.io/badge/此刻-仍在读-5E7D63?style=flat-square)
+
+<br>
+
+<i>书卷多情似故人，晨昏忧乐每相亲。</i>
+<br>
+<sub>—— 于谦《观书》</sub>
 
 </div>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
+    <img src="./assets/decor/divider-light.svg" width="420" alt="">
+  </picture>
+</p>
 
-## About
+## 卷首语
 
-这里记录我读过的书，以及它们曾经陪伴我的年份。
+<table>
+<tr>
+<td>
 
-内容横跨文学、历史、经济、心理学与软件工程。这个仓库不追求完整，也不急于给每本书下结论；它更像一份持续生长的私人阅读地图。
+<br>
+
+&emsp;&emsp;这里是一间小小的书房。
+
+&emsp;&emsp;架上摆着我读过的书，也夹着它们陪我走过的年月。有的读于深夜灯下，有的读在通勤路上；有的一口气读完，有的断断续续翻了大半年。
+
+&emsp;&emsp;书目横跨**文学、历史、经济、心理学与软件工程**。它不求完整，也不急着给每本书下定论——更像一张慢慢生长的私人阅读地图：走过的路记下来，没走的路留着。
+
+<p align="right"><sub>—— 写于书架之前</sub></p>
+
+</td>
+</tr>
+</table>
 
 <div align="center">
 
-[2026 已读](#2026) · [2025](#2025)
+<sub>翻 阅 书 架</sub>
+
+[**〔 2026 · 今年在读 〕**](#2026) &emsp; [**〔 2025 · 旧年书影 〕**](#2025)
 
 </div>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
+    <img src="./assets/decor/divider-light.svg" width="420" alt="">
+  </picture>
+</p>
 
 ## 2026
 
@@ -129,9 +162,14 @@
   </tr>
 </table>
 
-<p align="right"><a href="#-reader-in-all-time">↑ Back to top</a></p>
+<p align="right"><a href="#top">↑ 回到卷首</a></p>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
+    <img src="./assets/decor/divider-light.svg" width="420" alt="">
+  </picture>
+</p>
 
 ## 2025
 
@@ -247,14 +285,25 @@
 
 </details>
 
-<p align="right"><a href="#-reader-in-all-time">↑ Back to top</a></p>
+<p align="right"><a href="#top">↑ 回到卷首</a></p>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
+    <img src="./assets/decor/divider-light.svg" width="420" alt="">
+  </picture>
+</p>
 
 <div align="center">
 
-### Keep reading. Keep wondering.
+### 读书不觉已春深，一寸光阴一寸金。
 
-<sub>Started in 2025 · Updated along the way</sub>
+<sub>—— 王贞白《白鹿洞》</sub>
+
+<br>
+
+<i>Keep reading. Keep wondering.</i>
+<br>
+<sub>始于 2025 · 一路增补</sub>
 
 </div>
