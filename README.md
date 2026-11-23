@@ -1,3 +1,6 @@
+<!-- 本页由 scripts/build_page.py 根据 data/library.csv 与 data/intro.md 自动生成。
+     想改书单、分类或评分，请编辑 data/library.csv；直接改这个文件会在下次生成时被覆盖。 -->
+
 <a id="top"></a>
 
 <picture>
@@ -15,7 +18,7 @@
 
 <p align="center">
 <sub>
-<a href="#2026">2026</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#watchlist">Watchlist</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2025">2025</a>
+<a href="#2026">2026</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#watchlist">Watchlist</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2025">2025</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="./data/library.csv">书单与评分</a>
 </sub>
 </p>
 
@@ -30,11 +33,14 @@
 
 ## 2026
 
-<sub>READ&nbsp; 12 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 18 &nbsp;&nbsp;·&nbsp;&nbsp; still going</sub>
+<sub>READ&nbsp; 12 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 18</sub>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-stats-dark.svg">
+  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 3、思想 3、推理 2、网络小说 2、历史 1、经济 1；看过的电影：战争 7、犯罪 5、奇幻 3、剧情 2、科幻 1">
+</picture>
 
 #### Read · 读过的书
-
-<!-- 封面墙由 scripts/build_walls.py 生成：每页 3×3，超出 9 个的放进折叠块。 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-books-1-dark.svg">
@@ -88,8 +94,8 @@
 <sub>还没看过的，先褪成黑白；看完了，再把颜色还给它。</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/watchlist-1-dark.svg">
-  <img src="./assets/walls/watchlist-1-light.svg" width="100%" alt="想看的电影（No. 01–04）：《阿拉伯的劳伦斯》、《宾虚》、《天与地》、《天城山奇案》">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/watchlist-films-1-dark.svg">
+  <img src="./assets/walls/watchlist-films-1-light.svg" width="100%" alt="想看的电影（No. 01–04）：《阿拉伯的劳伦斯》、《宾虚》、《天与地》、《天城山奇案》">
 </picture>
 
 <br>
@@ -104,6 +110,11 @@
 ## 2025
 
 <sub>READ&nbsp; 18</sub>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2025-stats-dark.svg">
+  <img src="./assets/walls/2025-stats-light.svg" width="100%" alt="2025 分类统计 —— 读过的书：推理 5、技术 4、经济 3、文学 2、思想 2、工具书 1、历史 1">
+</picture>
 
 #### Read · 读过的书
 
