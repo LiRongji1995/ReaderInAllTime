@@ -2,71 +2,49 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/banner-dark.svg">
-  <img src="./assets/decor/banner-light.svg" width="100%" alt="Reader in All Time —— 一本一本读下去，也把时间一页一页留下来。">
+  <img src="./assets/decor/banner-light.svg" width="100%" alt="Reader in All Time —— 读过的书，看过的电影，和陪着它们的那些年。">
 </picture>
 
 <div align="center">
 
 <br>
 
-![Books](https://img.shields.io/badge/藏书-30_本-6F4E37?style=flat-square)
-![2025](https://img.shields.io/badge/2025-18_本-8B6F47?style=flat-square)
-![2026](https://img.shields.io/badge/2026-12_本-A68A64?style=flat-square)
-![Status](https://img.shields.io/badge/此刻-仍在读-5E7D63?style=flat-square)
-
-<br>
-
-<i>书卷多情似故人，晨昏忧乐每相亲。</i>
-<br>
-<sub>—— 于谦《观书》</sub>
+![Books](https://img.shields.io/badge/Books-30-8A9A86?style=flat-square)
+![Films](https://img.shields.io/badge/Films-19-8FA3B5?style=flat-square)
+![2026](https://img.shields.io/badge/2026-12_books_·_19_films-D9A27C?style=flat-square)
+![Status](https://img.shields.io/badge/now-reading_&_watching-B7A48C?style=flat-square)
 
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
-    <img src="./assets/decor/divider-light.svg" width="420" alt="">
-  </picture>
-</p>
-
-## 卷首语
-
-<table>
-<tr>
-<td>
-
 <br>
-
-&emsp;&emsp;这里是一间小小的书房。
-
-&emsp;&emsp;架上摆着我读过的书，也夹着它们陪我走过的年月。有的读于深夜灯下，有的读在通勤路上；有的一口气读完，有的断断续续翻了大半年。
-
-&emsp;&emsp;书目横跨**文学、历史、经济、心理学与软件工程**。它不求完整，也不急着给每本书下定论——更像一张慢慢生长的私人阅读地图：走过的路记下来，没走的路留着。
-
-<p align="right"><sub>—— 写于书架之前</sub></p>
-
-</td>
-</tr>
-</table>
 
 <div align="center">
 
-<sub>翻 阅 书 架</sub>
+这里放着我读过的书和看过的电影。
 
-[**〔 2026 · 今年在读 〕**](#2026) &emsp; [**〔 2025 · 旧年书影 〕**](#2025)
+没有评分，也不急着写结论——<br>
+只是把它们按年份排好，回头看时，能想起那一年自己在想些什么。
+
+<br>
+
+<sub><b>INDEX</b></sub>
+<br>
+<a href="#2026">2026</a> &nbsp;·&nbsp; <a href="#-read--读过的书">读过的书</a> &nbsp;·&nbsp; <a href="#-watched--看过的电影">看过的电影</a> &nbsp;·&nbsp; <a href="#2025">2025</a>
 
 </div>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
-    <img src="./assets/decor/divider-light.svg" width="420" alt="">
+    <img src="./assets/decor/divider-light.svg" width="360" alt="">
   </picture>
 </p>
 
 ## 2026
 
-> **已读 12 本** · Reading in progress · 持续更新中
+> 读了 **12** 本书，看了 **19** 部电影 · 还在继续
+
+### 📖 Read · 读过的书
 
 <!--
 排版规则：每行最多 4 本，并尽量平均分布。
@@ -162,19 +140,186 @@
   </tr>
 </table>
 
-<p align="right"><a href="#top">↑ 回到卷首</a></p>
+<br>
+
+### 🎬 Watched · 看过的电影
+
+<!--
+排版规则同上：每行最多 4 部，尽量平均分布。
+当前共 19 部，因此采用 4 + 4 + 4 + 4 + 3 的布局。
+-->
+
+<table width="100%">
+  <tr>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/01.jpg" height="210" alt="《天国王朝》海报">
+      <br>
+      <sub><b>《天国王朝》</b></sub>
+      <br>
+      <sub>2005 · 雷德利·斯科特</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/02.jpg" height="210" alt="《珍珠港》海报">
+      <br>
+      <sub><b>《珍珠港》</b></sub>
+      <br>
+      <sub>2001 · 迈克尔·贝</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/03.jpg" height="210" alt="《虎！虎！虎！》海报">
+      <br>
+      <sub><b>《虎！虎！虎！》</b></sub>
+      <br>
+      <sub>1970 · 理查德·弗莱彻 等</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/04.jpg" height="210" alt="《至暗时刻》海报">
+      <br>
+      <sub><b>《至暗时刻》</b></sub>
+      <br>
+      <sub>2017 · 乔·赖特</sub>
+    </td>
+  </tr>
+</table>
+
+<table width="100%">
+  <tr>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/05.jpg" height="210" alt="《机动部队》海报">
+      <br>
+      <sub><b>《机动部队》</b></sub>
+      <br>
+      <sub>2003 · 杜琪峰</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/06.jpg" height="210" alt="《黑鹰坠落》海报">
+      <br>
+      <sub><b>《黑鹰坠落》</b></sub>
+      <br>
+      <sub>2001 · 雷德利·斯科特</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/07.jpg" height="210" alt="《挽救计划》海报">
+      <br>
+      <sub><b>《挽救计划》</b></sub>
+      <br>
+      <sub>2026 · 菲尔·罗德 / 克里斯·米勒</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/08.jpg" height="210" alt="《大只佬》海报">
+      <br>
+      <sub><b>《大只佬》</b></sub>
+      <br>
+      <sub>2003 · 杜琪峰 / 韦家辉</sub>
+    </td>
+  </tr>
+</table>
+
+<table width="100%">
+  <tr>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/09.jpg" height="210" alt="《黑社会》海报">
+      <br>
+      <sub><b>《黑社会》</b></sub>
+      <br>
+      <sub>2005 · 杜琪峰</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/10.jpg" height="210" alt="《黑社会2：以和为贵》海报">
+      <br>
+      <sub><b>《黑社会2：以和为贵》</b></sub>
+      <br>
+      <sub>2006 · 杜琪峰</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/11.jpg" height="210" alt="《阿甘正传》海报">
+      <br>
+      <sub><b>《阿甘正传》</b></sub>
+      <br>
+      <sub>1994 · 罗伯特·泽米吉斯</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/12.jpg" height="210" alt="《飞越疯人院》海报">
+      <br>
+      <sub><b>《飞越疯人院》</b></sub>
+      <br>
+      <sub>1975 · 米洛斯·福尔曼</sub>
+    </td>
+  </tr>
+</table>
+
+<table width="100%">
+  <tr>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/13.jpg" height="210" alt="《灰猎犬号》海报">
+      <br>
+      <sub><b>《灰猎犬号》</b></sub>
+      <br>
+      <sub>2020 · 亚伦·施耐德</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/14.jpg" height="210" alt="《洛城机密》海报">
+      <br>
+      <sub><b>《洛城机密》</b></sub>
+      <br>
+      <sub>1997 · 柯蒂斯·汉森</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/15.jpg" height="210" alt="《七宗罪》海报">
+      <br>
+      <sub><b>《七宗罪》</b></sub>
+      <br>
+      <sub>1995 · 大卫·芬奇</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/posters/2026/16.jpg" height="210" alt="《指环王1：护戒使者》海报">
+      <br>
+      <sub><b>《指环王1：护戒使者》</b></sub>
+      <br>
+      <sub>2001 · 彼得·杰克逊</sub>
+    </td>
+  </tr>
+</table>
+
+<table width="100%">
+  <tr>
+    <td align="center" width="33%">
+      <img src="./assets/posters/2026/17.jpg" height="210" alt="《指环王2：双塔奇兵》海报">
+      <br>
+      <sub><b>《指环王2：双塔奇兵》</b></sub>
+      <br>
+      <sub>2002 · 彼得·杰克逊</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./assets/posters/2026/18.jpg" height="210" alt="《指环王3：王者无敌》海报">
+      <br>
+      <sub><b>《指环王3：王者无敌》</b></sub>
+      <br>
+      <sub>2003 · 彼得·杰克逊</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./assets/posters/2026/19.jpg" height="210" alt="《共同警备区》海报">
+      <br>
+      <sub><b>《共同警备区》</b></sub>
+      <br>
+      <sub>2000 · 朴赞郁</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="right"><sub><a href="#top">↑ back to top</a></sub></p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
-    <img src="./assets/decor/divider-light.svg" width="420" alt="">
+    <img src="./assets/decor/divider-light.svg" width="360" alt="">
   </picture>
 </p>
 
 ## 2025
 
 <details open>
-<summary><b>展开 2025 年阅读记录 · 18 books</b></summary>
+<summary><b>2025 · 读了 18 本书</b></summary>
 
 <br>
 
@@ -285,25 +430,19 @@
 
 </details>
 
-<p align="right"><a href="#top">↑ 回到卷首</a></p>
+<p align="right"><sub><a href="#top">↑ back to top</a></sub></p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
-    <img src="./assets/decor/divider-light.svg" width="420" alt="">
+    <img src="./assets/decor/divider-light.svg" width="360" alt="">
   </picture>
 </p>
 
 <div align="center">
 
-### 读书不觉已春深，一寸光阴一寸金。
-
-<sub>—— 王贞白《白鹿洞》</sub>
-
+<i>Keep reading. Keep watching. Keep wondering.</i>
 <br>
-
-<i>Keep reading. Keep wondering.</i>
-<br>
-<sub>始于 2025 · 一路增补</sub>
+<sub>since 2025 · updated along the way</sub>
 
 </div>
