@@ -104,12 +104,11 @@ def main():
     report = ["# Original book-cover sources", "", "All images are real publisher-edition or author-released cover artwork, not AI-generated artwork or illustrative placeholders. Cover rights remain with their respective rights holders.", "Displayed editions can differ from editions personally read where the edition was not specified.", ""]
     for year, idx, title, filename, source, error in results:
         pattern = r'(<img src=")([^"]+)(" height="\d+" alt="《' + re.escape(title) + r'》\s*封面")'
-        if not re.search(pattern, readme):
-            raise RuntimeError(f"Missing cover image for {title}")
         if filename:
             if source == "already present": source = known_sources.get((year, idx), "source unknown")
-            readme, n = re.subn(pattern, lambda m: m.group(1) + "./" + filename + m.group(3), readme, count=1)
-            if n != 1: raise RuntimeError(f"Failed replacement for {title}")
+            # README now shows covers through gallery walls (scripts/build_walls.py);
+            # only rewrite an inline <img> tag if one still exists.
+            readme = re.sub(pattern, lambda m: m.group(1) + "./" + filename + m.group(3), readme, count=1)
             good += 1
             report.append(f"- **{year} {idx} · {title}**: [image](../../{filename}) · source: {source}")
             print(f"OK   {year}/{idx} {title}: {source}", flush=True)
