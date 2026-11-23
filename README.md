@@ -58,7 +58,7 @@
 
 </details>
 
-<sub>读书笔记 → <a href="./notes/2026/the-economic-way-of-thinking.md">《经济学的思维方式》</a></sub>
+<sub>读书笔记 → <a href="./notes/2026/the-economic-way-of-thinking.md">《经济学的思维方式》</a> · <a href="./notes/2026/principles.md">《原则》</a></sub>
 
 <br>
 
