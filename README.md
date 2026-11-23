@@ -33,11 +33,11 @@
 
 ## 2026
 
-<sub>READ&nbsp; 12 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 18</sub>
+<sub>READ&nbsp; 13 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 18</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-stats-dark.svg">
-  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 3、思想 3、推理 2、网络小说 2、历史 1、经济 1；看过的电影：战争 7、犯罪 5、奇幻 3、剧情 2、科幻 1">
+  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 4、思想 3、推理 2、网络小说 2、历史 1、经济 1；看过的电影：战争 7、犯罪 5、奇幻 3、剧情 2、科幻 1">
 </picture>
 
 #### Read · 读过的书
@@ -48,12 +48,12 @@
 </picture>
 
 <details>
-<summary><sub>&nbsp;展开另外 3 本 &nbsp;·&nbsp; No. 10 – 12</sub></summary>
+<summary><sub>&nbsp;展开另外 4 本 &nbsp;·&nbsp; No. 10 – 13</sub></summary>
 <br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-books-2-dark.svg">
-  <img src="./assets/walls/2026-books-2-light.svg" width="100%" alt="2026 读过的书（No. 10–12）：《百年孤独》、《原则》、《X的悲剧》">
+  <img src="./assets/walls/2026-books-2-light.svg" width="100%" alt="2026 读过的书（No. 10–13）：《百年孤独》、《原则》、《X的悲剧》、《沉默的大多数》">
 </picture>
 
 </details>
