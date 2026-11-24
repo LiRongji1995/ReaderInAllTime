@@ -7,30 +7,31 @@
   </defs>
   <rect width="1000" height="372" rx="16" fill="#191817"/>
   <text x="56.0" y="62" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" letter-spacing="4" fill="#9DAE98">READ</text>
-  <text x="56.0" y="104" font-family="'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif" font-size="40" fill="#EDE6DC">13<tspan font-size="16" fill="#9C948A" dx="8">本</tspan></text>
+  <text x="56.0" y="104" font-family="'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif" font-size="40" fill="#EDE6DC">12<tspan font-size="16" fill="#9C948A" dx="8">本</tspan></text>
+  <text x="444.0" y="104" text-anchor="end" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">平均 <tspan fill="#D9A27C">★ 4.4</tspan> · 5 个评分</text>
   <text x="56.0" y="133" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#EDE6DC">文学</text>
   <rect x="166.0" y="121" width="238.0" height="10" rx="5" fill="#2C2926"/>
   <rect x="166.0" y="121" width="238.0" height="10" rx="5" fill="#8FA08B"/>
-  <text x="418.0" y="133" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">4</text>
+  <text x="418.0" y="133" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">3</text>
   <text x="56.0" y="167" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#EDE6DC">思想</text>
   <rect x="166.0" y="155" width="238.0" height="10" rx="5" fill="#2C2926"/>
-  <rect x="166.0" y="155" width="178.5" height="10" rx="5" fill="#8FA08B"/>
+  <rect x="166.0" y="155" width="238.0" height="10" rx="5" fill="#8FA08B"/>
   <text x="418.0" y="167" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">3</text>
   <text x="56.0" y="201" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#EDE6DC">推理</text>
   <rect x="166.0" y="189" width="238.0" height="10" rx="5" fill="#2C2926"/>
-  <rect x="166.0" y="189" width="119.0" height="10" rx="5" fill="#8FA08B"/>
+  <rect x="166.0" y="189" width="158.7" height="10" rx="5" fill="#8FA08B"/>
   <text x="418.0" y="201" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">2</text>
   <text x="56.0" y="235" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#EDE6DC">网络小说</text>
   <rect x="166.0" y="223" width="238.0" height="10" rx="5" fill="#2C2926"/>
-  <rect x="166.0" y="223" width="119.0" height="10" rx="5" fill="#8FA08B"/>
+  <rect x="166.0" y="223" width="158.7" height="10" rx="5" fill="#8FA08B"/>
   <text x="418.0" y="235" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">2</text>
   <text x="56.0" y="269" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#EDE6DC">历史</text>
   <rect x="166.0" y="257" width="238.0" height="10" rx="5" fill="#2C2926"/>
-  <rect x="166.0" y="257" width="59.5" height="10" rx="5" fill="#8FA08B"/>
+  <rect x="166.0" y="257" width="79.3" height="10" rx="5" fill="#8FA08B"/>
   <text x="418.0" y="269" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">1</text>
   <text x="56.0" y="303" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#EDE6DC">经济</text>
   <rect x="166.0" y="291" width="238.0" height="10" rx="5" fill="#2C2926"/>
-  <rect x="166.0" y="291" width="59.5" height="10" rx="5" fill="#8FA08B"/>
+  <rect x="166.0" y="291" width="79.3" height="10" rx="5" fill="#8FA08B"/>
   <text x="418.0" y="303" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">1</text>
   <text x="556.0" y="62" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" letter-spacing="4" fill="#9DAE98">WATCHED</text>
   <text x="556.0" y="104" font-family="'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif" font-size="40" fill="#EDE6DC">18<tspan font-size="16" fill="#9C948A" dx="8">部</tspan></text>
