@@ -90,6 +90,23 @@ describe('notes, images, ids', () => {
     expect(data.markdown).toContain('第一条');
   });
 
+  it('serves bundled covers from static assets, still behind the password', async () => {
+    let asked = 0;
+    const assets = { fetch: async () => { asked++; return new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/jpeg' } }); } };
+    const readBinary = store.readBinary;
+    store.readBinary = async () => { throw new Error('should not hit the repo'); };
+    expect((await call(req('/img/assets/covers/2026/01.jpg', { token: '' }), { assets })).status).toBe(401);
+    expect(asked).toBe(0);
+    const res = await call(req('/img/assets/covers/2026/01.jpg'), { assets });
+    expect(res.status).toBe(200);
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    // 包里没有的（App 新加的封面）回落到仓库
+    store.readBinary = readBinary;
+    store.files.set('assets/library/x-1.jpg', new Uint8Array(600));
+    const miss = { fetch: async () => new Response('nope', { status: 404 }) };
+    expect((await call(req('/img/assets/library/x-1.jpg'), { assets: miss })).status).toBe(200);
+  });
+
   it('refuses image paths outside assets/', async () => {
     expect((await call(req('/img/data/library.csv'))).status).toBe(400);
     expect((await call(req('/img/assets/../data/x.jpg'))).status).toBe(400);

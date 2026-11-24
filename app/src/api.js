@@ -100,7 +100,7 @@ export async function sync(store, ops, fetchImpl = fetch) {
   throw new Error('仓库一直在变，稍后再试');
 }
 
-export async function handle(request, env, store, { fetchImpl = fetch, imageCache } = {}) {
+export async function handle(request, env, store, { fetchImpl = fetch, imageCache, assets } = {}) {
   const url = new URL(request.url);
   const path = url.pathname;
   const secure = url.protocol === 'https:';
@@ -149,6 +149,12 @@ export async function handle(request, env, store, { fetchImpl = fetch, imageCach
     if (path.startsWith('/img/') && request.method === 'GET') {
       const file = decodeURIComponent(path.slice(5));
       if (!IMG_PATH.test(file) || file.includes('..')) return fail(400, '图片路径不对');
+      if (assets) {
+        const bundled = await assets.fetch(new Request(url.toString()));
+        if (bundled.ok) {
+          return new Response(bundled.body, { headers: { 'Content-Type': bundled.headers.get('Content-Type') || IMG_TYPE[file.split('.').pop().toLowerCase()], 'Cache-Control': 'private, max-age=31536000, immutable' } });
+        }
+      }
       const hit = imageCache && (await imageCache.match(request.url));
       if (hit) return hit;
       const bytes = await store.readBinary(file);

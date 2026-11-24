@@ -12,7 +12,7 @@ export default {
       } catch (e) {
         return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
       }
-      return handle(request, env, store, { imageCache: caches.default });
+      return handle(request, env, store, { imageCache: caches.default, assets: env.ASSETS });
     }
     return env.ASSETS.fetch(request);
   },
