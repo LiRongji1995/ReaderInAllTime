@@ -47,6 +47,7 @@ export function openSheet({ html = '', tall = false, onMount, onClose, canDismis
   lock();
   if (html) api.render(html);
   requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('open')));
+  setTimeout(() => { if (!closed) wrap.classList.add('open'); }, 80); // 页面在后台时 rAF 会暂停
 
   wrap.querySelector('.scrim').addEventListener('click', () => api.close());
 

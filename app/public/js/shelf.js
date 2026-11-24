@@ -3,7 +3,7 @@ import { $, $$, esc, state, statusOf, stars, coverHtml, kindMatches, metaLine } 
 import { openItem } from './item.js';
 import { refresh } from './data.js';
 
-const ORDER = { book: 0, film: 1, song: 2, album: 3 };
+const ORDER = { book: 0, film: 1, tv: 2, song: 3, album: 4 };
 const monthOf = (it) => (it.date ? Number(it.date.slice(5, 7)) : 0);
 
 function base() {
@@ -27,7 +27,7 @@ function card(it) {
 }
 
 const grid = (items) => `<div class="grid">${items.map(card).join('')}</div>`;
-const KIND_LABEL = [['book', '书'], ['film', '电影'], ['music', '音乐']];
+const KIND_LABEL = [['book', '书'], ['film', '电影'], ['tv', '剧集'], ['music', '音乐']];
 const inGroup = (g, k) => (g === 'music' ? k === 'song' || k === 'album' : g === k);
 
 /** 「全部」里按 书 / 电影 / 音乐 分块：方形唱片和竖版封面不挤在同一行 */

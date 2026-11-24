@@ -132,3 +132,23 @@ describe('lookup endpoint', () => {
     expect(data.errors).toEqual(['offline']); // 微信读书这一路在测试里模拟为断网，豆瓣的结果照样返回
   });
 });
+
+describe('discover endpoints', () => {
+  it('serves the prebuilt screen list from the repo', async () => {
+    store.files.set('data/discover/screen.json', '{"items":[{"t":"红高粱","r":7.4}]}');
+    const res = await call(req('/api/discover/screen'));
+    expect(res.status).toBe(200);
+    expect((await res.json()).items[0].t).toBe('红高粱');
+  });
+
+  it('proxies WeRead category rankings with a recommendation score', async () => {
+    const fake = async (url) => {
+      expect(url).toBe('https://weread.qq.com/web/bookListInCategory/800000?maxIndex=20');
+      return new Response(JSON.stringify({ hasMore: 1, books: [{ bookInfo: { title: '认知觉醒', author: '周岭', newRating: 903, cover: 'https://cdn.weread.qq.com/weread/cover/1/s_a.jpg' } }] }));
+    };
+    const data = await (await call(req('/api/discover/books?cat=800000&index=20'), { fetchImpl: fake })).json();
+    expect(data.more).toBe(true);
+    expect(data.results[0]).toMatchObject({ title: '认知觉醒', score: '推荐 90.3%', cover: 'https://cdn.weread.qq.com/weread/cover/1/t7_a.jpg' });
+    expect((await call(req('/api/discover/books?cat=../x'))).status).toBe(400);
+  });
+});

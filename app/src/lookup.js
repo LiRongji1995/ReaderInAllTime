@@ -41,7 +41,17 @@ export function parseWeread(json) {
     link: b.deepLink || '',
     extra: b.publisher || '',
     category: b.format === 'txt' ? '网络小说' : '',
+    // 微信读书推荐值：newRating 903 = 90.3% 推荐
+    score: b.newRating ? `推荐 ${(b.newRating / 10).toFixed(1)}%` : '',
   })).filter((r) => r.cover);
+}
+
+/** 微信读书分类榜（心理、历史……），index 为分页起点（0、20、40…） */
+export async function wereadCategory(cat, index = 0, fetchImpl = fetch) {
+  if (!/^\d{6,7}$/.test(String(cat))) throw Object.assign(new Error('分类不对'), { status: 400 });
+  const url = `https://weread.qq.com/web/bookListInCategory/${cat}${index ? `?maxIndex=${Number(index)}` : ''}`;
+  const j = await getJson(fetchImpl, url);
+  return { results: parseWeread(j), more: !!j.hasMore };
 }
 
 export function parseWikipedia(json) {
@@ -69,13 +79,16 @@ export function parseZhWikiSearch(json) {
     .map((p) => ({ zh: p.varianttitles?.['zh-cn'] || p.title, en: p.langlinks?.[0]?.title || '', thumb: p.thumbnail?.source || '', desc: p.description || '' }));
 }
 
-const cleanZhTitle = (t) => t.replace(/\s*[（(][^）)]*(电影|電影|影片|film)[^）)]*[）)]\s*$/i, '').trim();
+const cleanZhTitle = (t) => t.replace(/\s*[（(][^）)]*(电影|電影|影片|电视剧|電視劇|剧集|劇集|film|series)[^）)]*[）)]\s*$/i, '').trim();
 const isFilm = (zh, en, desc) => /电影|電影|影片/.test(zh.desc + zh.zh) || /\bfilm\b/i.test(en + ' ' + (desc || ''));
+const isSeries = (zh, en, desc) => /电视剧|電視劇|剧集|劇集|连续剧|連續劇/.test(zh.desc + zh.zh) || /\b(tv|television|web|streaming)\b.*\bseries\b|\bminiseries\b|\bdrama\b|\bsitcom\b/i.test(en + ' ' + (desc || ''));
 
-/** 两步：中文维基找到电影条目 → 英文条目取海报与年份 */
-async function zhWikiFilms(fetchImpl, q) {
+/** 两步：中文维基找到电影 / 剧集条目 → 英文条目取海报与年份 */
+async function zhWikiFilms(fetchImpl, q, kind = 'film') {
+  const keyword = kind === 'tv' ? '电视剧' : '电影';
+  const matches = kind === 'tv' ? isSeries : isFilm;
   const zh = parseZhWikiSearch(await getJson(fetchImpl, WIKI('zh.wikipedia.org', {
-    action: 'query', generator: 'search', gsrsearch: `${q} 电影`, gsrlimit: '8', prop: 'langlinks|pageimages|description|info',
+    action: 'query', generator: 'search', gsrsearch: `${q} ${keyword}`, gsrlimit: '8', prop: 'langlinks|pageimages|description|info',
     inprop: 'varianttitles', lllang: 'en', piprop: 'thumbnail', pithumbsize: '500', pilicense: 'any',
   })));
   const enTitles = zh.map((p) => p.en).filter(Boolean);
@@ -87,10 +100,10 @@ async function zhWikiFilms(fetchImpl, q) {
     const redirect = new Map((j?.query?.redirects || []).map((r) => [r.to, r.from]));
     for (const pg of j?.query?.pages || []) en.set(redirect.get(pg.title) || pg.title, pg);
   }
-  return zh.filter((p) => isFilm(p, p.en, en.get(p.en)?.description)).map((p) => {
+  return zh.filter((p) => matches(p, p.en, en.get(p.en)?.description)).map((p) => {
     const e = en.get(p.en);
-    const year = (p.en.match(/\((\d{4})(?: [^)]*)? film\)/) || (e?.description || '').match(/\b(1[89]\d\d|20\d\d)\b/) || [])[1] || '';
-    return { source: '维基百科', title: cleanZhTitle(p.zh), creator: '', year, cover: e?.thumbnail?.source || p.thumb, link: `https://zh.wikipedia.org/wiki/${encodeURIComponent(p.zh)}`, extra: p.en.replace(/ \([^)]*film\)$/, '') };
+    const year = (p.en.match(/\((\d{4})(?: [^)]*)? (?:film|TV series)\)/) || (e?.description || '').match(/\b(1[89]\d\d|20\d\d)\b/) || [])[1] || '';
+    return { source: '维基百科', title: cleanZhTitle(p.zh), creator: '', year, cover: e?.thumbnail?.source || p.thumb, link: `https://zh.wikipedia.org/wiki/${encodeURIComponent(p.zh)}`, extra: p.en.replace(/ \([^)]*(?:film|TV series|series)\)$/, '') };
   }).filter((r) => r.cover);
 }
 
@@ -111,6 +124,10 @@ const PROVIDERS = {
     (f, q) => /[a-z]/i.test(q)
       ? getJson(f, `https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(q + ' film')}&prop=pageimages|description&piprop=thumbnail&pithumbsize=500&pilicense=any`).then(parseWikipedia)
       : [],
+  ],
+  tv: [
+    (f, q) => zhWikiFilms(f, q, 'tv'),
+    (f, q) => getJson(f, `https://movie.douban.com/j/subject_suggest?q=${encodeURIComponent(q)}`, { Referer: 'https://movie.douban.com/' }).then((j) => parseDouban(j, 'film')),
   ],
   song: [],
   album: [],

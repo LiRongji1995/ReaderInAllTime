@@ -5,6 +5,7 @@ let year = null;
 const GROUPS = [
   { key: 'book', label: '书', tile: '读过', unit: '本', verb: '读了', color: 'var(--sage)', match: (k) => k === 'book' },
   { key: 'film', label: '电影', tile: '看过', unit: '部', verb: '看了', color: 'var(--orange)', match: (k) => k === 'film' },
+  { key: 'tv', label: '剧', tile: '追完', unit: '部', verb: '追了', color: 'var(--faint)', match: (k) => k === 'tv' },
   { key: 'music', label: '音乐', tile: '听过', unit: '首', verb: '听了', color: 'var(--blue)', match: isMusic },
 ];
 
@@ -33,7 +34,7 @@ export function renderStats() {
   const by = GROUPS.map((g) => ({ ...g, items: items.filter((it) => g.match(it.kind)) }));
 
   const tiles = by.map((g) => `<div class="tile"><div class="k">${g.tile}</div><div class="v">${g.items.length}<small>${g.unit}</small></div></div>`).join('')
-    + `<div class="tile"><div class="k">平均评分</div><div class="v">${avg ? avg.toFixed(1) : '—'}<small>${rated.length ? `${rated.length} 个` : ''}</small></div></div>`;
+    + `<div class="tile wide"><div class="k">平均评分</div><div class="v">${avg ? avg.toFixed(1) : '—'}<small>${rated.length ? `${rated.length} 个` : ''}</small></div></div>`;
 
   const top = rated.slice().sort((a, b) => b.rating - a.rating)[0];
   const topCat = count(items.filter((it) => it.category), (it) => it.category)[0];

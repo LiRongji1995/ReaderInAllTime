@@ -9,7 +9,7 @@ async function apple(kind, q) {
     try {
       const res = await fetch(u, { signal: ctrl.signal });
       if (!res.ok) throw new Error(`Apple ${res.status}`);
-      return parseItunes(await res.json(), kind);
+      return parseItunes(await res.json(), kind, (u.match(/country=(\w+)/) || [])[1]);
     } finally { clearTimeout(t); }
   }));
   return lists.flatMap((l) => (l.status === 'fulfilled' ? l.value : []));

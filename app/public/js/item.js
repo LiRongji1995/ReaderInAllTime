@@ -104,9 +104,9 @@ function show(d, isNew, initialCover = null) {
       <div class="list">
         <label class="row"><span>标题</span><input name="title" maxlength="200" value="${esc(d.title)}" placeholder="必填"></label>
         <label class="row"><span>${CREATOR_LABEL[d.kind]}</span><input name="creator" maxlength="200" value="${esc(d.creator)}" placeholder="可选"></label>
-        <label class="row"><span>${d.kind === 'book' ? '出版年份' : d.kind === 'film' ? '上映年份' : '发行年份'}</span><input name="year" inputmode="numeric" maxlength="4" value="${esc(d.year)}" placeholder="可选"></label>
+        <label class="row"><span>${d.kind === 'book' ? '出版年份' : d.kind === 'film' ? '上映年份' : d.kind === 'tv' ? '首播年份' : '发行年份'}</span><input name="year" inputmode="numeric" maxlength="4" value="${esc(d.year)}" placeholder="可选"></label>
         <label class="row"><span>分类</span><input name="category" maxlength="40" list="cat-list" value="${esc(d.category)}" placeholder="如 文学、战争、流行"></label>
-        ${isNew ? `<label class="row"><span>类别</span><select name="kind">${['book', 'film', 'song', 'album'].map((k) => `<option value="${k}" ${k === d.kind ? 'selected' : ''}>${KIND_ZH[k]}</option>`).join('')}</select></label>` : ''}
+        ${isNew ? `<label class="row"><span>类别</span><select name="kind">${['book', 'film', 'tv', 'song', 'album'].map((k) => `<option value="${k}" ${k === d.kind ? 'selected' : ''}>${KIND_ZH[k]}</option>`).join('')}</select></label>` : ''}
       </div>
       <datalist id="cat-list">${categoriesFor(d.kind).map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
 

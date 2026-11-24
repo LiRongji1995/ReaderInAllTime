@@ -3,9 +3,10 @@ import { $, api, esc, state, toast, today, isMusic } from './core.js';
 import { openNew } from './item.js';
 import { openSheet } from './sheet.js';
 import { searchCatalog } from './catalog.js';
+import { renderDiscover } from './discover.js';
 
-const LABEL = { book: '书', film: '电影', song: '音乐' };
-const PLACEHOLDER = { book: '书名或作者', film: '片名', song: '歌名或歌手' };
+const LABEL = { book: '书', film: '电影', tv: '剧集', song: '音乐' };
+const PLACEHOLDER = { book: '书名或作者', film: '片名', tv: '剧名', song: '歌名或歌手' };
 
 export function openAdd() {
   const f = state.filter.kind;
@@ -27,28 +28,35 @@ export function openAdd() {
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
         <input id="add-q" type="search" enterkeyhint="search" placeholder="${PLACEHOLDER[kind]}" autocomplete="off" value="${esc(q)}">
       </form>
-      <div id="add-results">${resultsHtml()}</div>
       <div class="list">
         ${quick
           ? `<form class="quick-in" id="quick-form"><input id="quick-text" placeholder="例：昨晚看完了阿拉伯的劳伦斯，四星半" autocomplete="off"><button class="link" type="submit">识别</button></form>`
           : '<button type="button" class="row action" data-act="quick">用一句话记录</button>'}
         <button type="button" class="row action" data-act="manual">手动填写</button>
       </div>
+      <div id="add-results">${resultsHtml()}</div>
     </div>`;
 
   function resultsHtml() {
     if (busy) return '<div class="spinner"></div>';
-    if (results == null) return '';
+    if (results == null) return '<div id="discover"></div>';
     if (!results.length) return `<p class="add-hint">没有找到「${esc(q)}」，可以手动填写。</p>`;
     const dupe = state.items.find((it) => it.title === q && (it.kind === kind || (isMusic(kind) && isMusic(it.kind))));
     return (dupe ? `<p class="add-hint" style="margin-top:0">文库里已经有《${esc(dupe.title)}》了</p>` : '')
-      + `<div class="results">${results.map((r, i) => `<button type="button" class="result ${isMusic(kind) ? 'square' : ''}" data-i="${i}">
+      + `<div class="results sr">${results.map((r, i) => `<button type="button" class="result ${isMusic(kind) ? 'square' : ''}" data-i="${i}">
           <img src="${esc(r.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">
           <span class="txt"><b>${esc(r.title)}</b><small>${esc([r.creator, r.extra, r.year].filter(Boolean).join(' · '))}</small></span>
           <span class="src">${esc(r.source)}</span></button>`).join('')}</div>`;
   }
 
-  const refreshResults = () => { const el = $('#add-results', sheet.el); if (el) el.innerHTML = resultsHtml(); };
+  const refreshResults = () => { const el = $('#add-results', sheet.el); if (el) { el.innerHTML = resultsHtml(); mountDiscover(); } };
+  function mountDiscover() {
+    const d = $('#discover', sheet.el);
+    if (d && !d.dataset.on) {
+      d.dataset.on = '1';
+      renderDiscover(d, kind, (p) => { sheet.close(true); openNew(p); });
+    }
+  }
 
   async function search(text, preset = {}) {
     q = text.trim();
@@ -80,13 +88,14 @@ export function openAdd() {
         if (act === 'quick') { quick = true; sheet.render(html()); $('#quick-text', el).focus({ preventScroll: true }); }
         const k = e.target.closest('#add-kind button')?.dataset.k;
         if (k && k !== kind) { kind = k; results = null; sheet.render(html()); if (q) search(q); }
-        const r = e.target.closest('[data-i]');
+        const r = e.target.closest('.sr [data-i]');
         if (r) {
           const hit = results[Number(r.dataset.i)];
           sheet.close(true);
           openNew({ kind, title: hit.title, creator: hit.creator, year: hit.year, cover: hit.cover, category: hit.category || '', ...(sheet._preset || {}) });
         }
       };
+      mountDiscover();
       $('#add-q', el).addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => search(e.target.value), 400); });
       $('#add-search', el).addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); $('#add-q', el).blur(); search($('#add-q', el).value); });
       $('#quick-form', el)?.addEventListener('submit', async (e) => {
@@ -110,5 +119,4 @@ export function openAdd() {
     },
   });
   sheet.render(html());
-  setTimeout(() => $('#add-q', sheet.el)?.focus({ preventScroll: true }), 350);
 }

@@ -3,7 +3,7 @@
 import { parseCsv, serializeCsv } from './csv.js';
 import { applyOps, commitMessage, toItem, ValidationError } from './library.js';
 import { ConflictError } from './store-github.js';
-import { lookup, fetchCover, decodeDataUrl } from './lookup.js';
+import { lookup, fetchCover, decodeDataUrl, wereadCategory } from './lookup.js';
 import { parseQuick } from './quick.js';
 
 const CSV_PATH = 'data/library.csv';
@@ -49,6 +49,7 @@ export function ensureIds(records) {
 
 // 同一个 isolate 里缓存最近一次读到的 CSV，版本（commit sha）没变就不再下载
 let cache = { version: null, parsed: null };
+let screenCache = { version: null, text: null };
 
 async function loadLibrary(store) {
   const version = await store.head();
@@ -138,6 +139,19 @@ export async function handle(request, env, store, { fetchImpl = fetch, imageCach
 
     if (path === '/api/lookup' && request.method === 'GET') {
       return json(await lookup(url.searchParams.get('kind') || 'book', url.searchParams.get('q') || '', fetchImpl));
+    }
+
+    if (path === '/api/discover/screen' && request.method === 'GET') {
+      const version = await store.head();
+      if (screenCache.version !== version) {
+        const text = await store.readText('data/discover/screen.json', version);
+        screenCache = { version, text: text || '{"items":[]}' };
+      }
+      return new Response(screenCache.text, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, max-age=600' } });
+    }
+
+    if (path === '/api/discover/books' && request.method === 'GET') {
+      return json(await wereadCategory(url.searchParams.get('cat'), Number(url.searchParams.get('index') || 0), fetchImpl));
     }
 
     if (path === '/api/quick' && request.method === 'POST') {
