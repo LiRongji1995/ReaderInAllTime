@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the homepage from data/library.csv.
 
-Edit data/library.csv (one row per book or film) and data/intro.md, then run:
+Edit data/library.csv (one row per book, film or album) and data/intro.md --
+directly, or through the web app in app/ -- then run:
 
     python3 scripts/build_page.py
 
@@ -14,15 +15,18 @@ GitHub Actions runs this automatically whenever library.csv changes.
 Requires Pillow (pip install Pillow==11.0.0).
 
 library.csv columns
-  list      2026 / 2025 / ... or "watchlist"
-  kind      book | film
+  id        stable id (8 hex chars), used by the app
+  list      year finished (2026 / 2025 / ...), "reading" (in progress) or "watchlist" (want)
+  kind      book | film | album
   title     display title
-  creator   author (book) or director (film)
-  year      release year (films; optional)
+  creator   author (book), director (film) or artist (album)
+  year      release year (optional)
   category  free text, used for the statistics chart
   rating    1-5 (blank = not rated; halves like 4.5 allowed)
+  date      date finished, YYYY-MM-DD (optional)
+  review    one-line review (optional)
   image     path to the cached cover / poster
-  note      optional path to a reading note
+  note      optional path to a markdown note
 """
 import base64
 import csv
@@ -41,9 +45,9 @@ README = ROOT / "README.md"
 
 THEMES = {
     "light": dict(bg="#F5F1EA", ink="#2F2B27", sub="#8A8178", num="#8A9A86", mat="#FFFFFF", shadow="0.20",
-                  star="#D08C5B", track="#E7E0D5", book="#8A9A86", film="#D9A27C"),
+                  star="#D08C5B", track="#E7E0D5", book="#8A9A86", film="#D9A27C", album="#8FA3B5"),
     "dark": dict(bg="#191817", ink="#EDE6DC", sub="#9C948A", num="#9DAE98", mat="#24221F", shadow="0.55",
-                 star="#D9A27C", track="#2C2926", book="#8FA08B", film="#C9865A"),
+                 star="#D9A27C", track="#2C2926", book="#8FA08B", film="#C9865A", album="#62778A"),
 }
 SERIF = "'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif"
 SANS = "-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif"
@@ -51,9 +55,14 @@ SANS = "-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK S
 W, COLS, PER_PAGE = 1000, 3, 9
 COL_W = W / COLS
 TOP, BOTTOM = 60, 30
-FRAME = {"book": (190, 272), "film": (190, 285)}
-UNIT = {"book": "本", "film": "部"}
-LABEL = {"book": ("Read", "读过的书", "READ"), "film": ("Watched", "看过的电影", "WATCHED")}
+KINDS = ("book", "film", "album")
+FRAME = {"book": (190, 272), "film": (190, 285), "album": (230, 230)}
+UNIT = {"book": "本", "film": "部", "album": "张"}
+LABEL = {"book": ("Read", "读过的书", "READ"), "film": ("Watched", "看过的电影", "WATCHED"),
+         "album": ("Listened", "听过的专辑", "LISTENED")}
+NOW = {"book": ("Reading", "在读"), "film": ("Watching", "在看"), "album": ("Listening", "在听")}
+WANT = {"book": ("To read", "想读"), "film": ("To watch", "想看"), "album": ("To listen", "想听")}
+SPECIAL = ("reading", "watchlist")
 
 
 # ------------------------------------------------------------------ data
@@ -217,19 +226,28 @@ def main():
     for old in OUT.glob("*.svg"):
         old.unlink()
 
-    years = sorted({r["list"] for r in rows if r["list"] != "watchlist"}, reverse=True)
+    years = sorted({r["list"] for r in rows if r["list"] not in SPECIAL}, reverse=True)
     watch = [r for r in rows if r["list"] == "watchlist"]
+    now = [r for r in rows if r["list"] == "reading"]
     intro = "<br>\n".join(l.strip() for l in INTRO.read_text(encoding="utf-8").splitlines() if l.strip())
 
-    nav = [f'<a href="#{y}">{y}</a>' for y in years[:1]]
+    nav = ['<a href="#now">Now</a>'] if now else []
+    nav += [f'<a href="#{y}">{y}</a>' for y in years[:1]]
     if watch:
         nav.append('<a href="#watchlist">Watchlist</a>')
     nav += [f'<a href="#{y}">{y}</a>' for y in years[1:]]
     nav.append('<a href="./data/library.csv">书单与评分</a>')
 
     sections = []
+    if now:
+        body = ["## Now", "<sub>正在进行中的。</sub>"]
+        for k in KINDS:
+            items = [r for r in now if r["kind"] == k]
+            if items:
+                body += [f"#### {NOW[k][0]} · {NOW[k][1]}", gallery(f"now-{k}s", items, k, NOW[k][1])]
+        sections.append("\n\n".join(body + ["<br>"]))
     for y in years:
-        groups = OrderedDict((k, [r for r in rows if r["list"] == y and r["kind"] == k]) for k in ("book", "film"))
+        groups = OrderedDict((k, [r for r in rows if r["list"] == y and r["kind"] == k]) for k in KINDS)
         groups = OrderedDict((k, v) for k, v in groups.items() if v)
         for theme in THEMES:
             (OUT / f"{y}-stats-{theme}.svg").write_text(stats(groups, theme), encoding="utf-8")
@@ -249,11 +267,16 @@ def main():
             body.append("<br>")
         sections.append("\n\n".join(body))
         if y == years[0] and watch:
-            sections.append("\n\n".join([
-                "## Watchlist",
-                "<sub>还没看过的，先褪成黑白；看完了，再把颜色还给它。</sub>",
-                gallery("watchlist-films", watch, "film", "想看的电影", grey=True),
-                "<br>"]))
+            kinds = [k for k in KINDS if any(r["kind"] == k for r in watch)]
+            line = ("还没看过的，先褪成黑白；看完了，再把颜色还给它。" if kinds == ["film"]
+                    else "还没读、没看、没听的，先褪成黑白；完成了，再把颜色还给它。")
+            body = ["## Watchlist", f"<sub>{line}</sub>"]
+            for k in kinds:
+                if len(kinds) > 1:
+                    body.append(f"#### {WANT[k][0]} · {WANT[k][1]}")
+                body.append(gallery(f"watchlist-{k}s", [r for r in watch if r["kind"] == k], k,
+                                    f"{WANT[k][1]}的{ {'book': '书', 'film': '电影', 'album': '专辑'}[k] }", grey=True))
+            sections.append("\n\n".join(body + ["<br>"]))
 
     readme = f'''<!-- 本页由 scripts/build_page.py 根据 data/library.csv 与 data/intro.md 自动生成。
      想改书单、分类或评分，请编辑 data/library.csv；直接改这个文件会在下次生成时被覆盖。 -->
