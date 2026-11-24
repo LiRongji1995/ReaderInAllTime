@@ -1,4 +1,5 @@
 name: Build page from library.csv
+# Runs on every change under data/ (including edits made in the phone app).
 on:
   push:
     branches: [main]

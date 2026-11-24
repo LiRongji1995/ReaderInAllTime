@@ -18,7 +18,7 @@
 
 <p align="center">
 <sub>
-<a href="#now">Now</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2026">2026</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#watchlist">Watchlist</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2025">2025</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="./data/library.csv">书单与评分</a>
+<a href="#now">Now</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2026">2026</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#watchlist">Watchlist</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2025">2025</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2024">2024</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2019">2019</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="./data/library.csv">书单与评分</a>
 </sub>
 </p>
 
@@ -39,7 +39,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/now-books-1-dark.svg">
-  <img src="./assets/walls/now-books-1-light.svg" width="100%" alt="在读（No. 01–01）：《沉默的大多数》">
+  <img src="./assets/walls/now-books-1-light.svg" width="100%" alt="在读（No. 01–02）：《道德情操论》、《沉默的大多数》">
 </picture>
 
 <br>
@@ -53,27 +53,27 @@
 
 ## 2026
 
-<sub>READ&nbsp; 12 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 18</sub>
+<sub>READ&nbsp; 10 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 18</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-stats-dark.svg">
-  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 3、思想 3、推理 2、网络小说 2、历史 1、经济 1；看过的电影：战争 7、犯罪 5、奇幻 3、剧情 2、科幻 1">
+  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 3、思想 2、推理 2、历史 1、网络小说 1、经济 1；看过的电影：战争 7、犯罪 5、奇幻 3、剧情 2、科幻 1">
 </picture>
 
 #### Read · 读过的书
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-books-1-dark.svg">
-  <img src="./assets/walls/2026-books-1-light.svg" width="100%" alt="2026 读过的书（No. 01–09）：《失去的胜利》、《我甚至相信你拥有整个宇宙》、《道德情操论》、《人妻约会指南》、《被讨厌的勇气》、《猎豹》、《铁血残明》、《经济学的思维方式》、《绍宋》">
+  <img src="./assets/walls/2026-books-1-light.svg" width="100%" alt="2026 读过的书（No. 01–09）：《失去的胜利》、《我甚至相信你拥有整个宇宙》、《人妻约会指南》、《被讨厌的勇气》、《猎豹》、《铁血残明》、《经济学的思维方式》、《百年孤独》、《原则》">
 </picture>
 
 <details>
-<summary><sub>&nbsp;展开另外 3 本 &nbsp;·&nbsp; No. 10 – 12</sub></summary>
+<summary><sub>&nbsp;展开另外 1 本 &nbsp;·&nbsp; No. 10 – 10</sub></summary>
 <br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-books-2-dark.svg">
-  <img src="./assets/walls/2026-books-2-light.svg" width="100%" alt="2026 读过的书（No. 10–12）：《百年孤独》、《原则》、《X的悲剧》">
+  <img src="./assets/walls/2026-books-2-light.svg" width="100%" alt="2026 读过的书（No. 10–10）：《X的悲剧》">
 </picture>
 
 </details>
@@ -162,6 +162,56 @@
 </picture>
 
 </details>
+
+<br>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
+    <img src="./assets/decor/divider-light.svg" width="300" alt="">
+  </picture>
+</p>
+
+## 2024
+
+<sub>READ&nbsp; 1</sub>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2024-stats-dark.svg">
+  <img src="./assets/walls/2024-stats-light.svg" width="100%" alt="2024 分类统计 —— 读过的书：网络小说 1">
+</picture>
+
+#### Read · 读过的书
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2024-books-1-dark.svg">
+  <img src="./assets/walls/2024-books-1-light.svg" width="100%" alt="2024 读过的书（No. 01–01）：《绍宋》">
+</picture>
+
+<br>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
+    <img src="./assets/decor/divider-light.svg" width="300" alt="">
+  </picture>
+</p>
+
+## 2019
+
+<sub>READ&nbsp; 1</sub>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2019-stats-dark.svg">
+  <img src="./assets/walls/2019-stats-light.svg" width="100%" alt="2019 分类统计 —— 读过的书：未分类 1">
+</picture>
+
+#### Read · 读过的书
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2019-books-1-dark.svg">
+  <img src="./assets/walls/2019-books-1-light.svg" width="100%" alt="2019 读过的书（No. 01–01）：《三体》">
+</picture>
 
 <br>
 

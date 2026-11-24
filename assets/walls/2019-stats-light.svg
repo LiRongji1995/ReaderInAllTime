@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="202" viewBox="0 0 1000 202" role="img">
+  <defs>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity="0.20"/>
+    </filter>
+    <filter id="grey"><feColorMatrix type="saturate" values="0.08"/></filter>
+  </defs>
+  <rect width="1000" height="202" rx="16" fill="#F5F1EA"/>
+  <text x="240.0" y="62" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" letter-spacing="4" fill="#8A9A86">READ</text>
+  <text x="240.0" y="104" font-family="'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif" font-size="40" fill="#2F2B27">1<tspan font-size="16" fill="#8A8178" dx="8">本</tspan></text>
+  <text x="760.0" y="104" text-anchor="end" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#8A8178">平均 <tspan fill="#D08C5B">★ 5.0</tspan> · 1 个评分</text>
+  <text x="240.0" y="133" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2F2B27">未分类</text>
+  <rect x="350.0" y="121" width="330" height="10" rx="5" fill="#E7E0D5"/>
+  <rect x="350.0" y="121" width="330.0" height="10" rx="5" fill="#8A9A86"/>
+  <text x="694.0" y="133" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#8A8178">1</text>
+</svg>
