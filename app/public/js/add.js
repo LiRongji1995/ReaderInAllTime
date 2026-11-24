@@ -2,6 +2,7 @@
 import { $, api, esc, state, toast, today, isMusic } from './core.js';
 import { openNew } from './item.js';
 import { openSheet } from './sheet.js';
+import { searchCatalog } from './catalog.js';
 
 const LABEL = { book: '书', film: '电影', song: '音乐' };
 const PLACEHOLDER = { book: '书名或作者', film: '片名', song: '歌名或歌手' };
@@ -55,9 +56,9 @@ export function openAdd() {
     const my = ++seq;
     busy = true; refreshResults();
     try {
-      const data = await api(`/api/lookup?kind=${kind}&q=${encodeURIComponent(q)}`);
+      const found = await searchCatalog(kind, q);
       if (my !== seq) return;
-      results = data.results;
+      results = found;
       if (preset.status && results.length === 0) { sheet.close(true); openNew({ kind, title: q, ...preset }); return; }
       sheet._preset = preset;
     } catch (e) {
@@ -76,7 +77,7 @@ export function openAdd() {
         const act = e.target.closest('[data-act]')?.dataset.act;
         if (act === 'close') sheet.close();
         if (act === 'manual') { sheet.close(true); openNew({ kind, title: q }); }
-        if (act === 'quick') { quick = true; sheet.render(html()); $('#quick-text', el).focus(); }
+        if (act === 'quick') { quick = true; sheet.render(html()); $('#quick-text', el).focus({ preventScroll: true }); }
         const k = e.target.closest('#add-kind button')?.dataset.k;
         if (k && k !== kind) { kind = k; results = null; sheet.render(html()); if (q) search(q); }
         const r = e.target.closest('[data-i]');
@@ -109,5 +110,5 @@ export function openAdd() {
     },
   });
   sheet.render(html());
-  setTimeout(() => $('#add-q', sheet.el)?.focus(), 350);
+  setTimeout(() => $('#add-q', sheet.el)?.focus({ preventScroll: true }), 350);
 }

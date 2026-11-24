@@ -68,3 +68,15 @@ describe('markdown', () => {
     expect(html).not.toMatch(/<img|<script|onerror/);
   });
 });
+
+describe('lookup relevance', () => {
+  const song = (trackName, artistName, collectionName = '七里香') => ({ kind: 'song', trackName, artistName, collectionName, artworkUrl100: 'https://is1-ssl.mzstatic.com/a/100x100bb.jpg', releaseDate: '2004-08-03' });
+  it('keeps near-miss titles and creator matches, drops unrelated ones', async () => {
+    const { rank, parseItunes } = await import('../public/js/catalog-core.js');
+    const rows = parseItunes({ results: [song('七里香', '周杰倫'), song('晴天', '周杰倫'), song('七里香 (Live)', '周杰倫'), song('Other', 'Someone', 'Elsewhere')] }, 'song');
+    expect(rank(rows, '七里香').map((x) => x.title)).toEqual(['七里香', '晴天', '七里香 (Live)']); // 晴天 matches via album 七里香
+    expect(rank(rows, '周杰倫').map((x) => x.title)).toEqual(['七里香', '晴天', '七里香 (Live)']);
+    const films = [{ title: '不能说的·秘密', extra: 'Secret', creator: '', year: '2007' }, { title: '临时劫案', extra: 'Rob N Roll', creator: '', year: '2024' }];
+    expect(rank(films, '不知道的秘密').map((x) => x.title)).toEqual(['不能说的·秘密']);
+  });
+});

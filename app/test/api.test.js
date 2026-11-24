@@ -129,6 +129,6 @@ describe('lookup endpoint', () => {
     };
     const data = await (await call(req('/api/lookup?kind=book&q=原则'), { fetchImpl: fake })).json();
     expect(data.results).toEqual([expect.objectContaining({ title: '原则', cover: 'https://img1.doubanio.com/view/subject/l/public/s29.jpg' })]);
-    expect(data.errors).toEqual(['offline']);
+    expect(data.errors).toEqual([]);
   });
 });

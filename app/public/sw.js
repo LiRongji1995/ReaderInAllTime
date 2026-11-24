@@ -1,6 +1,6 @@
 // 离线：打开 App 时先走网络、断网时用缓存的页面；书单接口同样先走网络；封面图先用缓存
 // 改了前端文件后把 VERSION 加 1，手机下次打开会自动更新
-const VERSION = 6;
+const VERSION = 7;
 const SHELL = `rit-shell-v${VERSION}`;
 const DATA = 'rit-data';
 const IMAGES = 'rit-images';
@@ -9,7 +9,7 @@ const IMAGES = 'rit-images';
 const FILES = [
   '/', '/style.css', '/theme-init.js', '/manifest.webmanifest',
   '/js/main.js', '/js/core.js', '/js/data.js', '/js/shelf.js', '/js/item.js', '/js/note.js',
-  '/js/add.js', '/js/stats.js', '/js/markdown.js', '/js/sheet.js', '/icons/icon-192.png', '/icons/apple-touch-icon.png',
+  '/js/add.js', '/js/stats.js', '/js/markdown.js', '/js/sheet.js', '/js/catalog.js', '/js/catalog-core.js', '/icons/icon-192.png', '/icons/apple-touch-icon.png',
 ];
 
 /** 跟随过跳转的响应不能直接拿去响应页面请求：重新包一层干净的 Response */

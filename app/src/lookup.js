@@ -1,10 +1,14 @@
 // 按名字搜封面和基本信息。全部是无需 API Key 的公开接口：
-//   书    豆瓣读书联想 + Apple Books（iTunes Search）
-//   电影  豆瓣电影联想 + iTunes 电影 + 英文维基百科
-//   专辑  iTunes 音乐
+//   书    豆瓣读书联想（Apple Books 由手机端直接查，见 public/js/catalog.js）
+//   电影  中文维基百科搜索（容错、认中文片名）→ 对应英文条目的海报与年份 + 豆瓣电影联想 + 英文维基百科
+//   音乐  由手机端直接查 iTunes —— Cloudflare 的服务器 IP 会被 Apple 限流（429）
 // 想接入 TMDB 等需要 Key 的来源时，在 PROVIDERS 里加一项即可。
 
-const UA = 'Mozilla/5.0 (compatible; reader-in-all-time-app/1.0)';
+import { parseItunes, rank } from '../public/js/catalog-core.js';
+
+export { parseItunes, rank };
+
+const UA = 'ZLibraryPersonalApp/1.1 (self-hosted personal reading log; low volume)';
 
 export function parseDouban(json, kind) {
   if (!Array.isArray(json)) return [];
@@ -25,23 +29,6 @@ function upgradeDouban(u) {
   return u.replace('/s_ratio_poster/', '/m_ratio_poster/').replace('/view/subject/s/', '/view/subject/l/').replace('/view/subject/m/', '/view/subject/l/');
 }
 
-export function parseItunes(json, kind) {
-  const list = json?.results || [];
-  return list
-    .filter((x) => (kind === 'album' ? x.collectionType === 'Album' || x.wrapperType === 'collection' : kind === 'song' ? x.kind === 'song' : true))
-    .map((x) => ({
-      source: 'Apple',
-      title: kind === 'album' ? x.collectionName : x.trackName || x.collectionName,
-      creator: x.artistName || '',
-      year: (x.releaseDate || '').slice(0, 4),
-      cover: (x.artworkUrl100 || '').replace(/\/\d+x\d+bb\./, '/600x600bb.'),
-      link: x.trackViewUrl || x.collectionViewUrl || '',
-      extra: kind === 'song' ? (x.collectionName || '').replace(/ - Single$/, '') : x.primaryGenreName || '',
-      category: x.primaryGenreName || '',
-    }))
-    .filter((x) => x.title && x.cover);
-}
-
 export function parseWikipedia(json) {
   const pages = Object.values(json?.query?.pages || {});
   return pages
@@ -58,6 +45,40 @@ export function parseWikipedia(json) {
     }));
 }
 
+const WIKI = (host, params) => `https://${host}/w/api.php?format=json&formatversion=2&${new URLSearchParams(params)}`;
+
+/** 中文维基搜索结果（含英文对应条目名） */
+export function parseZhWikiSearch(json) {
+  return (json?.query?.pages || [])
+    .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
+    .map((p) => ({ zh: p.varianttitles?.['zh-cn'] || p.title, en: p.langlinks?.[0]?.title || '', thumb: p.thumbnail?.source || '', desc: p.description || '' }));
+}
+
+const cleanZhTitle = (t) => t.replace(/\s*[（(][^）)]*(电影|電影|影片|film)[^）)]*[）)]\s*$/i, '').trim();
+const isFilm = (zh, en, desc) => /电影|電影|影片/.test(zh.desc + zh.zh) || /\bfilm\b/i.test(en + ' ' + (desc || ''));
+
+/** 两步：中文维基找到电影条目 → 英文条目取海报与年份 */
+async function zhWikiFilms(fetchImpl, q) {
+  const zh = parseZhWikiSearch(await getJson(fetchImpl, WIKI('zh.wikipedia.org', {
+    action: 'query', generator: 'search', gsrsearch: `${q} 电影`, gsrlimit: '8', prop: 'langlinks|pageimages|description|info',
+    inprop: 'varianttitles', lllang: 'en', piprop: 'thumbnail', pithumbsize: '500', pilicense: 'any',
+  })));
+  const enTitles = zh.map((p) => p.en).filter(Boolean);
+  const en = new Map();
+  if (enTitles.length) {
+    const j = await getJson(fetchImpl, WIKI('en.wikipedia.org', {
+      action: 'query', titles: enTitles.join('|'), prop: 'pageimages|description', piprop: 'thumbnail', pithumbsize: '500', pilicense: 'any', redirects: '1',
+    }));
+    const redirect = new Map((j?.query?.redirects || []).map((r) => [r.to, r.from]));
+    for (const pg of j?.query?.pages || []) en.set(redirect.get(pg.title) || pg.title, pg);
+  }
+  return zh.filter((p) => isFilm(p, p.en, en.get(p.en)?.description)).map((p) => {
+    const e = en.get(p.en);
+    const year = (p.en.match(/\((\d{4})(?: [^)]*)? film\)/) || (e?.description || '').match(/\b(1[89]\d\d|20\d\d)\b/) || [])[1] || '';
+    return { source: '维基百科', title: cleanZhTitle(p.zh), creator: '', year, cover: e?.thumbnail?.source || p.thumb, link: `https://zh.wikipedia.org/wiki/${encodeURIComponent(p.zh)}`, extra: p.en.replace(/ \([^)]*film\)$/, '') };
+  }).filter((r) => r.cover);
+}
+
 async function getJson(fetchImpl, url, headers = {}) {
   const res = await fetchImpl(url, { headers: { 'User-Agent': UA, Accept: 'application/json', ...headers } });
   if (!res.ok) throw new Error(`${new URL(url).host} ${res.status}`);
@@ -67,48 +88,29 @@ async function getJson(fetchImpl, url, headers = {}) {
 const PROVIDERS = {
   book: [
     (f, q) => getJson(f, `https://book.douban.com/j/subject_suggest?q=${encodeURIComponent(q)}`, { Referer: 'https://book.douban.com/' }).then((j) => parseDouban(j, 'book')),
-    (f, q) => getJson(f, `https://itunes.apple.com/search?media=ebook&entity=ebook&limit=8&country=hk&term=${encodeURIComponent(q)}`).then((j) => parseItunes(j, 'book')),
   ],
   film: [
+    (f, q) => zhWikiFilms(f, q),
     (f, q) => getJson(f, `https://movie.douban.com/j/subject_suggest?q=${encodeURIComponent(q)}`, { Referer: 'https://movie.douban.com/' }).then((j) => parseDouban(j, 'film')),
-    (f, q) => getJson(f, `https://itunes.apple.com/search?media=movie&entity=movie&limit=6&country=us&term=${encodeURIComponent(q)}`).then((j) => parseItunes(j, 'film')),
     (f, q) => /[a-z]/i.test(q)
       ? getJson(f, `https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(q + ' film')}&prop=pageimages|description&piprop=thumbnail&pithumbsize=500&pilicense=any`).then(parseWikipedia)
       : [],
   ],
-  song: [
-    (f, q) => getJson(f, `https://itunes.apple.com/search?media=music&entity=song&limit=12&country=hk&term=${encodeURIComponent(q)}`).then((j) => parseItunes(j, 'song')),
-    (f, q) => getJson(f, `https://itunes.apple.com/search?media=music&entity=song&limit=6&country=us&term=${encodeURIComponent(q)}`).then((j) => parseItunes(j, 'song')),
-  ],
-  album: [
-    (f, q) => getJson(f, `https://itunes.apple.com/search?media=music&entity=album&limit=10&country=hk&term=${encodeURIComponent(q)}`).then((j) => parseItunes(j, 'album')),
-    (f, q) => getJson(f, `https://itunes.apple.com/search?media=music&entity=album&limit=6&country=us&term=${encodeURIComponent(q)}`).then((j) => parseItunes(j, 'album')),
-  ],
+  song: [],
+  album: [],
 };
 
 export async function lookup(kind, q, fetchImpl = fetch) {
   const providers = PROVIDERS[kind];
-  if (!providers || !q.trim()) return { results: [], errors: [] };
+  if (!providers || !providers.length || !q.trim()) return { results: [], errors: [] };
   const settled = await Promise.allSettled(providers.map((p) => p(fetchImpl, q.trim())));
-  const seen = new Set();
   const results = [];
   const errors = [];
-  for (const s of settled) {
-    if (s.status === 'rejected') { errors.push(String(s.reason?.message || s.reason)); continue; }
-    for (const r of s.value) {
-      const key = `${r.title}|${r.creator}|${r.year}`.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      results.push(r);
-    }
+  for (const st of settled) {
+    if (st.status === 'rejected') errors.push(String(st.reason?.message || st.reason));
+    else results.push(...st.value);
   }
-  // 标题和关键词越贴近越靠前；已有足够相关结果时，丢掉完全不相关的（Apple 书库常返回无关条目）
-  const norm = (s) => s.toLowerCase().replace(/[\s·・:：\-—《》()（）]/g, '');
-  const nq = norm(q);
-  const score = (r) => { const t = norm(r.title); return t === nq ? 0 : t.startsWith(nq) ? 1 : t.includes(nq) || nq.includes(t) ? 2 : 3; };
-  const ranked = results.map((r, i) => [score(r), i, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const relevant = ranked.filter(([s]) => s < 3);
-  return { results: (relevant.length >= 2 ? relevant : ranked).slice(0, 16).map(([, , r]) => r), errors };
+  return { results: rank(results, q), errors };
 }
 
 // ---------- 下载封面 ----------

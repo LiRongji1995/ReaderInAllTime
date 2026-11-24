@@ -3,6 +3,7 @@ import { $, $$, api, esc, state, statusOf, coverHtml, toast, today, newId, KIND_
 import { queue } from './data.js';
 import { openSheet } from './sheet.js';
 import { openNote } from './note.js';
+import { searchCatalog, prepareCover } from './catalog.js';
 
 const FIELDS = ['title', 'creator', 'year', 'category', 'rating', 'date', 'review', 'list', 'kind'];
 
@@ -143,7 +144,7 @@ function show(d, isNew, initialCover = null) {
       starsEl.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
         change({ rating: Math.min(5, Math.max(0, (d.rating || 0) + (e.key === 'ArrowRight' ? 0.5 : -0.5))) || null });
-        $('#stars', sheet.el).focus();
+        $('#stars', sheet.el).focus({ preventScroll: true });
       });
       // 文字字段：离开输入框时保存，不重绘（避免打断输入）
       $$('input[name], textarea[name], select[name]', el).forEach((input) => {
@@ -171,12 +172,12 @@ function show(d, isNew, initialCover = null) {
     },
   });
   sheet.render(html());
-  if (isNew && !d.title) setTimeout(() => $('input[name="title"]', sheet.el)?.focus(), 350);
+  if (isNew && !d.title) setTimeout(() => $('input[name="title"]', sheet.el)?.focus({ preventScroll: true }), 350);
 
-  function setCover(c) {
+  async function setCover(c) {
     cover = c; coverMenu = false; coverResults = null;
-    if (!isNew) queue({ type: 'upsert', item: { id: d.id }, cover: c });
     sheet.render(html());
+    if (!isNew) queue({ type: 'upsert', item: { id: d.id }, cover: await prepareCover(c) });
   }
 
   async function searchCover() {
@@ -184,7 +185,7 @@ function show(d, isNew, initialCover = null) {
     coverResults = '<div class="spinner"></div>';
     sheet.render(html());
     try {
-      const { results } = await api(`/api/lookup?kind=${d.kind}&q=${encodeURIComponent(d.title)}`);
+      const results = await searchCatalog(d.kind, d.title);
       coverResults = results.length
         ? results.slice(0, 8).map((r) => `<button type="button" class="result ${isMusic(d.kind) ? 'square' : ''}" data-cover="${esc(r.cover)}"><img src="${esc(r.cover)}" referrerpolicy="no-referrer" alt=""><span class="txt"><b>${esc(r.title)}</b><small>${esc([r.creator, r.year].filter(Boolean).join(' · '))}</small></span><span class="src">${esc(r.source)}</span></button>`).join('')
         : '<p class="add-hint">没搜到封面，可以从相册选择。</p>';
@@ -194,12 +195,15 @@ function show(d, isNew, initialCover = null) {
     sheet.render(html());
   }
 
-  function add() {
+  async function add() {
     $$('input[name], textarea[name]', sheet.el).forEach((i) => { if (i.name !== 'date') d[i.name] = i.value.trim(); });
     if (!d.title) return;
     const item = Object.fromEntries(FIELDS.map((f) => [f, f === 'rating' ? (d.rating ? String(d.rating) : '') : String(d[f] ?? '')]));
     item.id = d.id;
-    queue({ type: 'upsert', item, ...(cover ? { cover } : {}) });
+    const btn = $('[data-act="add"]', sheet.el);
+    if (btn) { btn.disabled = true; btn.textContent = '添加中'; }
+    const c = cover ? await prepareCover(cover) : null;
+    queue({ type: 'upsert', item, ...(c ? { cover: c } : {}) });
     state.filter.kind = isMusic(d.kind) ? 'music' : d.kind;
     state.filter.status = statusOf(d);
     state.filter.year = 'all'; state.filter.month = 0;

@@ -44,7 +44,7 @@ function setTheme(t) {
 function openSearch() {
   $('#search-row').hidden = false;
   syncNavHeight();
-  $('#shelf-q').focus();
+  $('#shelf-q').focus({ preventScroll: true });
 }
 function closeSearch() {
   $('#search-row').hidden = true;

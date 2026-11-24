@@ -126,7 +126,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 16px calc(110px + var(--s
 
 /* ---------- 底部弹层 ---------- */
 body.locked { position: fixed; left: 0; right: 0; overflow: hidden; }
-.sheet-wrap { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-wrap { position: fixed; inset: 0; z-index: 20; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
 .scrim { position: absolute; inset: 0; background: rgba(15, 13, 11, .38); opacity: 0; transition: opacity .28s; }
 .sheet { position: relative; width: 100%; max-width: 640px; max-height: calc(100dvh - var(--safe-t) - 12px); display: flex; flex-direction: column;
   background: var(--bg); border-radius: 14px 14px 0 0; box-shadow: var(--sheet-shadow); transform: translateY(100%);

@@ -29,7 +29,7 @@ export function openNote(item) {
         const act = e.target.closest('[data-act]')?.dataset.act;
         if (act === 'close') sheet.close();
         if (act === 'cancel-edit') { editing = false; sheet.render(html()); }
-        if (act === 'edit') { editing = true; sheet.render(html()); $('#note-text', el).focus(); }
+        if (act === 'edit') { editing = true; sheet.render(html()); $('#note-text', el).focus({ preventScroll: true }); }
         if (act === 'save') {
           const next = $('#note-text', el).value;
           if (next !== text) {
@@ -45,7 +45,7 @@ export function openNote(item) {
     },
   });
   sheet.render(html());
-  if (editing) setTimeout(() => $('#note-text', sheet.el)?.focus(), 350);
+  if (editing) setTimeout(() => $('#note-text', sheet.el)?.focus({ preventScroll: true }), 350);
 
   if (loading) {
     api(`/api/note?id=${encodeURIComponent(item.id)}`)
