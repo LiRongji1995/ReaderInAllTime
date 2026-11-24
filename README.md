@@ -18,7 +18,7 @@
 
 <p align="center">
 <sub>
-<a href="#now">Now</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2026">2026</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#watchlist">Watchlist</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2025">2025</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2024">2024</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2019">2019</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="./data/library.csv">书单与评分</a>
+<a href="#now">Now</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2026">2026</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#watchlist">Watchlist</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2025">2025</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2024">2024</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2019">2019</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="#2018">2018</a> &nbsp;&nbsp;/&nbsp;&nbsp; <a href="./data/library.csv">书单与评分</a>
 </sub>
 </p>
 
@@ -200,6 +200,31 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2019-books-1-dark.svg">
   <img src="./assets/walls/2019-books-1-light.svg" width="100%" alt="2019 读过的书（No. 01–01）：《三体》">
+</picture>
+
+<br>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/decor/divider-dark.svg">
+    <img src="./assets/decor/divider-light.svg" width="300" alt="">
+  </picture>
+</p>
+
+## 2018
+
+<sub>SERIES&nbsp; 1</sub>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2018-stats-dark.svg">
+  <img src="./assets/walls/2018-stats-light.svg" width="100%" alt="2018 分类统计 —— 追过的剧：未分类 1">
+</picture>
+
+#### Series · 追过的剧
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2018-tvs-1-dark.svg">
+  <img src="./assets/walls/2018-tvs-1-light.svg" width="100%" alt="2018 追过的剧（No. 01–01）：《太平洋战争》">
 </picture>
 
 <br>
