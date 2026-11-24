@@ -18,7 +18,9 @@ export class GitHubStore {
     this.branch = env.GITHUB_BRANCH || 'main';
     this.token = env.GITHUB_TOKEN;
     this.author = env.COMMIT_NAME && env.COMMIT_EMAIL ? { name: env.COMMIT_NAME, email: env.COMMIT_EMAIL } : undefined;
-    this.fetch = fetchImpl;
+    // 不能写成 this.fetch = fetch 再用 this.fetch(...) 调用：Cloudflare 运行时要求 fetch 的 this 不能是别的对象，
+    // 否则报 "Illegal invocation"。包一层箭头函数，按普通函数调用。
+    this.fetch = (url, init) => fetchImpl(url, init);
   }
 
   async call(path, { method = 'GET', body, accept = 'application/vnd.github+json', raw = false } = {}) {

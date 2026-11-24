@@ -1,6 +1,7 @@
 // 书架：按类别 / 状态筛选，已完成的按年份分组，3 列封面墙
 import { $, $$, esc, state, statusOf, stars, coverHtml, UNIT, VERB } from './core.js';
 import { openItem } from './item.js';
+import { refresh } from './data.js';
 
 const ORDER = { book: 0, film: 1, album: 2 };
 
@@ -50,9 +51,9 @@ export function renderShelf() {
   const items = state.items.filter(matches);
   const el = $('#shelf');
   if (!items.length) {
-    el.innerHTML = state.items.length
-      ? `<div class="empty"><b>这里还空着</b>${f.q ? '换个关键词试试' : '点下方的 + 添加一个'}</div>`
-      : `<div class="empty"><b>正在打开书架…</b></div>`;
+    if (state.items.length) el.innerHTML = `<div class="empty"><b>这里还空着</b>${f.q ? '换个关键词试试' : '点下方的 + 添加一个'}</div>`;
+    else if (state.loadError) el.innerHTML = `<div class="empty"><b>书单没能读出来</b>${esc(state.loadError)}<br><br><button class="btn ghost" id="retry" style="width:auto">重试</button></div>`;
+    else el.innerHTML = '<div class="empty"><b>正在打开书架…</b><div class="spinner"></div></div>';
     return;
   }
 
@@ -80,6 +81,7 @@ export function initShelf() {
   });
   $('#shelf-q').addEventListener('input', (e) => { state.filter.q = e.target.value.trim(); renderShelf(); });
   $('#shelf').addEventListener('click', (e) => {
+    if (e.target.id === 'retry') { state.loadError = null; renderShelf(); refresh().catch(() => {}); return; }
     const c = e.target.closest('.card'); if (c) openItem(c.dataset.id);
   });
 }

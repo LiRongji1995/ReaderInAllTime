@@ -14,17 +14,28 @@ export const state = {
   repo: '',
   view: 'shelf',
   filter: { kind: 'all', status: 'done', q: '' },
+  loadError: null,   // 最近一次读取书单失败的原因
 };
 
 export class AuthError extends Error {}
 
-export async function api(path, { method = 'GET', body } = {}) {
-  const res = await fetch(path, {
-    method,
-    credentials: 'same-origin',
-    headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined,
-  });
+export async function api(path, { method = 'GET', body, timeout = 25000 } = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeout);
+  let res;
+  try {
+    res = await fetch(path, {
+      method,
+      credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal,
+    });
+  } catch (e) {
+    throw new Error(e.name === 'AbortError' ? '服务器太久没有响应' : '网络连接失败');
+  } finally {
+    clearTimeout(timer);
+  }
   let data = null;
   try { data = await res.json(); } catch { /* 非 JSON */ }
   if (res.status === 401) throw new AuthError(data?.error || '请先登录');

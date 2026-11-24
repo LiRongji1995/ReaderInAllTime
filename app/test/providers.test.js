@@ -30,6 +30,16 @@ describe('lookup parsers', () => {
 });
 
 describe('GitHubStore', () => {
+  it('calls fetch as a plain function (Workers throws "Illegal invocation" otherwise)', async () => {
+    function strictFetch() {
+      'use strict';
+      if (this !== undefined) throw new TypeError('Illegal invocation');
+      return Promise.resolve(Response.json({ object: { sha: 'abc' } }));
+    }
+    const s = new GitHubStore({ GITHUB_TOKEN: 'tok', GITHUB_REPO: 'me/repo' }, strictFetch);
+    expect(await s.head()).toBe('abc');
+  });
+
   it('commits via blobs → tree → commit → ref, and maps a rejected ref update to ConflictError', async () => {
     const calls = [];
     const fake = async (url, init) => {

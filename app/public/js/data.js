@@ -55,7 +55,14 @@ export function loadCached() {
 }
 
 export async function refresh() {
-  const data = await api('/api/library');
+  let data;
+  try {
+    data = await api('/api/library');
+  } catch (e) {
+    if (!(e instanceof AuthError)) { state.loadError = e.message; emit(); }
+    throw e;
+  }
+  state.loadError = null;
   server = { items: data.items, version: data.version, repo: data.repo };
   state.repo = data.repo;
   write(CACHE_KEY, server);
