@@ -27,6 +27,16 @@ function card(it) {
 }
 
 const grid = (items) => `<div class="grid">${items.map(card).join('')}</div>`;
+const KIND_LABEL = [['book', '书'], ['film', '电影'], ['music', '音乐']];
+const inGroup = (g, k) => (g === 'music' ? k === 'song' || k === 'album' : g === k);
+
+/** 「全部」里按 书 / 电影 / 音乐 分块：方形唱片和竖版封面不挤在同一行 */
+function blocks(items) {
+  if (state.filter.kind !== 'all') return grid(items);
+  const groups = KIND_LABEL.map(([g, label]) => [label, items.filter((it) => inGroup(g, it.kind))]).filter(([, list]) => list.length);
+  if (groups.length === 1) return grid(groups[0][1]);
+  return groups.map(([label, list]) => `<p class="kind-h">${label}</p>${grid(list)}`).join('');
+}
 
 function renderTimeline(done) {
   const f = state.filter;
@@ -80,9 +90,9 @@ export function renderShelf() {
 
   if (f.status === 'done' && f.year === 'all') {
     const years = [...new Set(items.map((it) => it.list))].sort((a, b) => b.localeCompare(a));
-    el.innerHTML = years.map((y) => `<h2 class="year-h">${esc(y)}</h2>${grid(items.filter((it) => it.list === y))}`).join('');
+    el.innerHTML = years.map((y) => `<h2 class="year-h">${esc(y)}</h2>${blocks(items.filter((it) => it.list === y))}`).join('');
   } else {
-    el.innerHTML = grid(items);
+    el.innerHTML = blocks(items);
   }
 }
 

@@ -81,8 +81,9 @@ export function newId() {
   return [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
+/** 电影 / 音乐把年份放前面，名字太长被截断时年份也还在 */
 export function metaLine(it) {
-  return [it.creator, it.kind !== 'book' ? it.year : ''].filter(Boolean).join(' · ');
+  return [it.kind !== 'book' ? it.year : '', it.creator].filter(Boolean).join(' · ');
 }
 
 /** 封面地址：已入库的走 /img/，刚添加还没同步的直接用来源地址或本地图片 */
@@ -97,7 +98,7 @@ export function coverHtml(it, extra = '') {
   const sq = isMusic(it.kind);
   const cls = `cover ${sq ? 'square' : ''} ${statusOf(it) === 'want' ? 'want' : ''} ${extra}`;
   const img = src
-    ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth/this.naturalHeight>${sq ? 1.2 : 0.85})this.classList.add('meet')" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:${esc(JSON.stringify(it.title))}}))">`
+    ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth/this.naturalHeight>${sq ? 1.2 : 0.95})this.classList.add('meet');this.classList.add('in')" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:${esc(JSON.stringify(it.title))}}))">`
     : `<div class="ph">${esc(it.title)}</div>`;
   return `<div class="${cls}">${img}${it._pending ? '<i class="pending" aria-label="待同步"></i>' : ''}</div>`;
 }

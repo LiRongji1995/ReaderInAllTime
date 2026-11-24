@@ -92,7 +92,7 @@ function show(d, isNew, initialCover = null) {
       </div>
 
       ${st === 'done' ? `<div class="list">
-        <label class="row"><span>完成日期</span><input type="date" name="date" value="${esc(d.date)}" max="${today()}"></label>
+        <label class="row date"><span>完成日期</span><span class="val ${d.date ? '' : 'empty'}">${d.date ? `${Number(d.date.slice(0, 4))}年${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8, 10))}日` : '未设置'}</span><input type="date" name="date" value="${esc(d.date)}" max="${today()}" aria-label="完成日期"></label>
         <label class="row"><span>归入年份</span><select name="list">${years().map((y) => `<option ${y === d.list ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
       </div>` : ''}
 
@@ -164,6 +164,7 @@ function show(d, isNew, initialCover = null) {
           $('[data-act="add"]', el).disabled = !input.value.trim();
         });
       });
+      $('input[type=date]', el)?.addEventListener('click', (e) => { try { e.target.showPicker(); } catch { /* iOS 自己会弹出 */ } });
       $('#cover-file', el).addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file) return;
