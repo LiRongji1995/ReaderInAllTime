@@ -39,7 +39,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/now-books-1-dark.svg">
-  <img src="./assets/walls/now-books-1-light.svg" width="100%" alt="在读（No. 01–02）：《道德情操论》、《沉默的大多数》">
+  <img src="./assets/walls/now-books-1-light.svg" width="100%" alt="在读（No. 01–03）：《道德情操论》、《铁血残明》、《沉默的大多数》">
 </picture>
 
 <br>
@@ -53,30 +53,19 @@
 
 ## 2026
 
-<sub>READ&nbsp; 10 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 18</sub>
+<sub>READ&nbsp; 9 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 18</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-stats-dark.svg">
-  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 3、思想 2、推理 2、历史 1、网络小说 1、经济 1；看过的电影：战争 7、犯罪 5、奇幻 3、剧情 2、科幻 1">
+  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 3、思想 2、推理 2、历史 1、经济 1；看过的电影：战争 7、犯罪 5、奇幻 3、剧情 2、科幻 1">
 </picture>
 
 #### Read · 读过的书
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-books-1-dark.svg">
-  <img src="./assets/walls/2026-books-1-light.svg" width="100%" alt="2026 读过的书（No. 01–09）：《失去的胜利》、《我甚至相信你拥有整个宇宙》、《人妻约会指南》、《被讨厌的勇气》、《猎豹》、《铁血残明》、《经济学的思维方式》、《百年孤独》、《原则》">
+  <img src="./assets/walls/2026-books-1-light.svg" width="100%" alt="2026 读过的书（No. 01–09）：《失去的胜利》、《我甚至相信你拥有整个宇宙》、《人妻约会指南》、《被讨厌的勇气》、《猎豹》、《经济学的思维方式》、《百年孤独》、《原则》、《X的悲剧》">
 </picture>
-
-<details>
-<summary><sub>&nbsp;展开另外 1 本 &nbsp;·&nbsp; No. 10 – 10</sub></summary>
-<br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-books-2-dark.svg">
-  <img src="./assets/walls/2026-books-2-light.svg" width="100%" alt="2026 读过的书（No. 10–10）：《X的悲剧》">
-</picture>
-
-</details>
 
 <sub>读书笔记 → <a href="./notes/2026/the-economic-way-of-thinking.md">《经济学的思维方式》</a> · <a href="./notes/2026/principles.md">《原则》</a></sub>
 
