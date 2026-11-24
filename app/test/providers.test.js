@@ -1,0 +1,60 @@
+import { describe, it, expect } from 'vitest';
+import { parseDouban, parseItunes, parseWikipedia, decodeDataUrl } from '../src/lookup.js';
+import { GitHubStore, ConflictError } from '../src/store-github.js';
+import { renderMarkdown } from '../public/js/markdown.js';
+import { JPEG } from './helpers.js';
+
+describe('lookup parsers', () => {
+  it('douban: upgrades poster size and filters by type', () => {
+    const out = parseDouban([
+      { title: '七宗罪', year: '1995', type: 'movie', pic: 'https://img2.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg', sub_title: 'Se7en' },
+      { title: '七宗罪（书）', type: 'b', pic: 'x' },
+    ], 'film');
+    expect(out).toEqual([expect.objectContaining({ title: '七宗罪', year: '1995', cover: 'https://img2.doubanio.com/view/photo/m_ratio_poster/public/p457760035.jpg', extra: 'Se7en' })]);
+  });
+
+  it('itunes: album artwork at 600px', () => {
+    const out = parseItunes({ results: [{ wrapperType: 'collection', collectionType: 'Album', collectionName: 'Blue', artistName: 'Joni Mitchell', releaseDate: '1971-06-22T07:00:00Z', artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/a/100x100bb.jpg', primaryGenreName: 'Pop' }] }, 'album');
+    expect(out[0]).toMatchObject({ title: 'Blue', creator: 'Joni Mitchell', year: '1971', cover: 'https://is1-ssl.mzstatic.com/image/thumb/a/600x600bb.jpg' });
+  });
+
+  it('wikipedia: strips the (film) suffix', () => {
+    const out = parseWikipedia({ query: { pages: { 1: { title: 'Ben-Hur (1959 film)', index: 1, thumbnail: { source: 'https://upload.wikimedia.org/x.jpg' } } } } });
+    expect(out[0]).toMatchObject({ title: 'Ben-Hur', year: '1959' });
+  });
+
+  it('data URLs: accepts images, rejects others', () => {
+    expect(decodeDataUrl(JPEG).ext).toBe('jpg');
+    expect(() => decodeDataUrl('data:text/html;base64,PGgxPg==')).toThrow();
+  });
+});
+
+describe('GitHubStore', () => {
+  it('commits via blobs → tree → commit → ref, and maps a rejected ref update to ConflictError', async () => {
+    const calls = [];
+    const fake = async (url, init) => {
+      const u = new URL(url);
+      calls.push(`${init.method || 'GET'} ${u.pathname.replace('/repos/me/repo', '')}`);
+      expect(init.headers.Authorization).toBe('Bearer tok');
+      if (u.pathname.endsWith('/git/commits/p1')) return Response.json({ tree: { sha: 't0' } });
+      if (u.pathname.endsWith('/git/blobs')) return Response.json({ sha: 'b1' });
+      if (u.pathname.endsWith('/git/trees')) return Response.json({ sha: 't1' });
+      if (u.pathname.endsWith('/git/commits')) return Response.json({ sha: 'c1' });
+      if (init.method === 'PATCH') return new Response('not fast forward', { status: 422 });
+      return new Response('?', { status: 500 });
+    };
+    const s = new GitHubStore({ GITHUB_TOKEN: 'tok', GITHUB_REPO: 'me/repo' }, fake);
+    await expect(s.commit({ message: 'm', parent: 'p1', files: [{ path: 'data/library.csv', text: 'x' }, { path: 'a.jpg', bytes: new Uint8Array([1, 2]) }] })).rejects.toBeInstanceOf(ConflictError);
+    expect(calls).toEqual(['GET /git/commits/p1', 'POST /git/blobs', 'POST /git/blobs', 'POST /git/trees', 'POST /git/commits', 'PATCH /git/refs/heads/main']);
+  });
+});
+
+describe('markdown', () => {
+  it('renders numbered notes, tables and strips HTML safely', () => {
+    const html = renderMarkdown('<p align="center">\n  <img src="x" onerror="alert(1)">\n</p>\n\n## 一、价值观（1—4）\n\n5. 第五条 **重点**\n\n6. 第六条\n\n| a | b |\n|---|---|\n| 1 | <script>x</script> |\n');
+    expect(html).toContain('<h3>一、价值观（1—4）</h3>');
+    expect(html).toContain('<ol start="5"><li>第五条 <strong>重点</strong></li><li>第六条</li></ol>');
+    expect(html).toContain('<table>');
+    expect(html).not.toMatch(/<img|<script|onerror/);
+  });
+});

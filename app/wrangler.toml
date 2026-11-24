@@ -1,0 +1,25 @@
+name = "reader-in-all-time"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true
+
+[vars]
+GITHUB_REPO = "LiRongji1995/ReaderInAllTime"
+GITHUB_BRANCH = "main"
+COMMIT_NAME = "Li Rongji"
+COMMIT_EMAIL = "45198436+LiRongji1995@users.noreply.github.com"
+AI_MODEL = "@cf/qwen/qwen3.8-27b"
+
+# 两个密钥不写在这里，用命令设置：
+#   npx wrangler secret put APP_TOKEN      # App 的访问密码
+#   npx wrangler secret put GITHUB_TOKEN   # GitHub fine-grained token（仅此仓库，Contents 读写）

@@ -83,7 +83,7 @@ def load():
 
 
 def meta_line(r):
-    return f"{r['year']} · {r['creator']}" if r["kind"] == "film" and r["year"] else r["creator"]
+    return f"{r['year']} · {r['creator']}" if r["kind"] in ("film", "album") and r["year"] else r["creator"]
 
 
 def stars(v):

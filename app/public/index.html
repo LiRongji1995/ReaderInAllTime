@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F1EA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191817" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="书影音">
+  <title>书影音 · Reader in All Time</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <script src="/theme-init.js"></script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- 登录 -->
+  <section id="login" class="login" hidden>
+    <form id="login-form" class="login-card">
+      <p class="eyebrow">BOOKS · FILMS · MUSIC</p>
+      <h1>Reader <i>in</i> All Time</h1>
+      <p class="muted">读过的书，看过的电影，听过的唱片。</p>
+      <input id="login-password" type="password" autocomplete="current-password" placeholder="访问密码" required>
+      <button type="submit" class="btn primary">进入书房</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- 主界面 -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="top-eyebrow">MY LIBRARY</p>
+        <h1 id="top-title">书架</h1>
+      </div>
+      <button id="sync-pill" class="sync-pill" type="button" hidden></button>
+    </header>
+
+    <main>
+      <!-- 书架 -->
+      <section id="view-shelf" class="view">
+        <div class="seg" id="kind-seg" role="tablist" aria-label="类别">
+          <button data-kind="all" class="on">全部</button>
+          <button data-kind="book">书</button>
+          <button data-kind="film">电影</button>
+          <button data-kind="album">音乐</button>
+        </div>
+        <div class="chips" id="status-chips" role="tablist" aria-label="状态">
+          <button data-status="done" class="on">已完成</button>
+          <button data-status="doing">进行中</button>
+          <button data-status="want">想要</button>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="shelf-q" type="search" placeholder="搜索标题、作者、分类" autocomplete="off">
+        </label>
+        <div id="shelf"></div>
+      </section>
+
+      <!-- 统计 -->
+      <section id="view-stats" class="view" hidden>
+        <div class="seg" id="year-seg"></div>
+        <div id="stats"></div>
+      </section>
+
+      <!-- 设置 -->
+      <section id="view-settings" class="view" hidden>
+        <div class="group">
+          <div class="row"><span>外观</span>
+            <div class="seg small" id="theme-seg">
+              <button data-theme="auto">自动</button><button data-theme="light">浅色</button><button data-theme="dark">深色</button>
+            </div>
+          </div>
+          <div class="row"><span>GitHub 主页</span><a id="repo-link" target="_blank" rel="noopener">打开 ↗</a></div>
+          <div class="row"><span>待同步</span><span><b id="pending-count">0</b> 项 <button id="sync-now" class="link">立即同步</button></span></div>
+          <div class="row"><span>数据</span><button id="reload" class="link">从仓库重新读取</button></div>
+        </div>
+        <div class="group">
+          <p class="muted small">每次修改都会合并成一次 GitHub 提交，写进 <code>data/library.csv</code>；GitHub 主页随后自动重建，通常一两分钟内更新。</p>
+        </div>
+        <div class="group"><button id="logout" class="btn ghost danger">退出登录</button></div>
+        <p class="muted small center" id="app-version"></p>
+      </section>
+    </main>
+
+    <nav class="tabbar">
+      <button data-view="shelf" class="on"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15-3.5 1z"/></svg><span>书架</span></button>
+      <button id="add-btn" class="add" aria-label="添加"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button data-view="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>统计</span></button>
+      <button data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>设置</span></button>
+    </nav>
+  </div>
+
+  <!-- 条目详情 / 编辑 -->
+  <dialog id="item-sheet" class="sheet"></dialog>
+  <!-- 添加 -->
+  <dialog id="add-sheet" class="sheet"></dialog>
+  <!-- 笔记 -->
+  <dialog id="note-sheet" class="sheet full"></dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
