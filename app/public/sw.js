@@ -1,6 +1,6 @@
 // 离线：打开 App 时先走网络、断网时用缓存的页面；书单接口同样先走网络；封面图先用缓存
 // 改了前端文件后把 VERSION 加 1，手机下次打开会自动更新
-const VERSION = 8;
+const VERSION = 9;
 const SHELL = `rit-shell-v${VERSION}`;
 const DATA = 'rit-data';
 const IMAGES = 'rit-images';

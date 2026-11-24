@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDouban, parseItunes, parseWikipedia, decodeDataUrl } from '../src/lookup.js';
+import { parseDouban, parseItunes, parseWikipedia, parseWeread, decodeDataUrl } from '../src/lookup.js';
 import { GitHubStore, ConflictError } from '../src/store-github.js';
 import { renderMarkdown } from '../public/js/markdown.js';
 import { JPEG } from './helpers.js';
@@ -16,6 +16,11 @@ describe('lookup parsers', () => {
   it('itunes: album artwork at 600px', () => {
     const out = parseItunes({ results: [{ wrapperType: 'collection', collectionType: 'Album', collectionName: 'Blue', artistName: 'Joni Mitchell', releaseDate: '1971-06-22T07:00:00Z', artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/a/100x100bb.jpg', primaryGenreName: 'Pop' }] }, 'album');
     expect(out[0]).toMatchObject({ title: 'Blue', creator: 'Joni Mitchell', year: '1971', cover: 'https://is1-ssl.mzstatic.com/image/thumb/a/600x600bb.jpg' });
+  });
+
+  it('weread: web novels get a category and a larger cover', () => {
+    const out = parseWeread({ books: [{ bookInfo: { title: '草清', author: '草上匪', format: 'txt', cover: 'https://wfqqreader-1252317822.image.myqcloud.com/cover/345/481345/s_481345.jpg', deepLink: 'https://weread.qq.com/x' } }] });
+    expect(out[0]).toMatchObject({ source: '微信读书', title: '草清', creator: '草上匪', category: '网络小说', cover: 'https://wfqqreader-1252317822.image.myqcloud.com/cover/345/481345/t7_481345.jpg' });
   });
 
   it('wikipedia: strips the (film) suffix', () => {

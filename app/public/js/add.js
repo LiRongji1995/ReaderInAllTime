@@ -84,7 +84,7 @@ export function openAdd() {
         if (r) {
           const hit = results[Number(r.dataset.i)];
           sheet.close(true);
-          openNew({ kind, title: hit.title, creator: hit.creator, year: hit.year, cover: hit.cover, category: kind === 'song' ? hit.category : '', ...(sheet._preset || {}) });
+          openNew({ kind, title: hit.title, creator: hit.creator, year: hit.year, cover: hit.cover, category: hit.category || '', ...(sheet._preset || {}) });
         }
       };
       $('#add-q', el).addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => search(e.target.value), 400); });

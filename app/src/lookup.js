@@ -1,5 +1,5 @@
 // 按名字搜封面和基本信息。全部是无需 API Key 的公开接口：
-//   书    豆瓣读书联想（Apple Books 由手机端直接查，见 public/js/catalog.js）
+//   书    微信读书搜索（含起点等网络小说）+ 豆瓣读书联想（Apple Books 由手机端直接查，见 public/js/catalog.js）
 //   电影  中文维基百科搜索（容错、认中文片名）→ 对应英文条目的海报与年份 + 豆瓣电影联想 + 英文维基百科
 //   音乐  由手机端直接查 iTunes —— Cloudflare 的服务器 IP 会被 Apple 限流（429）
 // 想接入 TMDB 等需要 Key 的来源时，在 PROVIDERS 里加一项即可。
@@ -27,6 +27,21 @@ export function parseDouban(json, kind) {
 
 function upgradeDouban(u) {
   return u.replace('/s_ratio_poster/', '/m_ratio_poster/').replace('/view/subject/s/', '/view/subject/l/').replace('/view/subject/m/', '/view/subject/l/');
+}
+
+/** 微信读书全站搜索：出版物和网络小说都有；format 为 txt 的是网文 */
+export function parseWeread(json) {
+  return (json?.books || []).map((b) => b.bookInfo).filter((b) => b && b.title).map((b) => ({
+    source: '微信读书',
+    title: b.title.trim(),
+    creator: String(b.author || '').replace(/\s{2,}/g, ' ').trim(),
+    year: /^\d{4}/.test(b.publishTime || '') ? b.publishTime.slice(0, 4) : '',
+    // 封面有 s_ / t6_ / t7_ 几种尺寸，t7_ 足够清晰
+    cover: String(b.cover || '').replace(/\/s_([^/]+)$/, '/t7_$1'),
+    link: b.deepLink || '',
+    extra: b.publisher || '',
+    category: b.format === 'txt' ? '网络小说' : '',
+  })).filter((r) => r.cover);
 }
 
 export function parseWikipedia(json) {
@@ -87,6 +102,7 @@ async function getJson(fetchImpl, url, headers = {}) {
 
 const PROVIDERS = {
   book: [
+    (f, q) => getJson(f, `https://weread.qq.com/web/search/global?keyword=${encodeURIComponent(q)}&maxIdx=0&fragmentSize=120&count=12`).then(parseWeread),
     (f, q) => getJson(f, `https://book.douban.com/j/subject_suggest?q=${encodeURIComponent(q)}`, { Referer: 'https://book.douban.com/' }).then((j) => parseDouban(j, 'book')),
   ],
   film: [
@@ -114,7 +130,7 @@ export async function lookup(kind, q, fetchImpl = fetch) {
 }
 
 // ---------- 下载封面 ----------
-const IMAGE_HOSTS = /(^|\.)(doubanio\.com|mzstatic\.com|wikimedia\.org|tmdb\.org|themoviedb\.org)$/;
+const IMAGE_HOSTS = /(^|\.)(doubanio\.com|mzstatic\.com|wikimedia\.org|tmdb\.org|themoviedb\.org|weread\.qq\.com|myqcloud\.com)$/;
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 export async function fetchCover(url, fetchImpl = fetch) {
