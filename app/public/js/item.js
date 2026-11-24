@@ -1,38 +1,25 @@
-// 条目详情 / 编辑弹层
-import { $, $$, api, esc, state, statusOf, coverHtml, toast, today, newId, KIND_ZH, VERB, CREATOR_LABEL } from './core.js';
+// 条目详情：已有条目随改随存（没有「保存」按钮）；新条目右上角「添加」
+import { $, $$, api, esc, state, statusOf, coverHtml, toast, today, newId, KIND_ZH, VERB, CREATOR_LABEL, isMusic, metaLine } from './core.js';
 import { queue } from './data.js';
+import { openSheet } from './sheet.js';
 import { openNote } from './note.js';
-
-const sheet = () => $('#item-sheet');
-let draft = null;     // 正在编辑的字段
-let original = null;  // 打开时的样子（新建时为 null）
-let cover = null;     // 新选的封面 {url} | {dataUrl}
 
 const FIELDS = ['title', 'creator', 'year', 'category', 'rating', 'date', 'review', 'list', 'kind'];
 
 export function openItem(id) {
   const it = state.items.find((x) => x.id === id);
-  if (!it) return;
-  original = { ...it };
-  draft = { ...it };
-  cover = null;
-  render();
-  sheet().showModal();
+  if (it) show({ ...it }, false);
 }
 
-/** 从搜索结果或一句话记录新建 */
-export function openNew(prefill) {
-  original = null;
-  const status = prefill.status || 'done';
-  draft = {
-    id: newId(), kind: prefill.kind || 'book', title: prefill.title || '', creator: prefill.creator || '',
-    year: prefill.year || '', category: prefill.category || '', rating: prefill.rating ?? null,
-    date: prefill.date || (status === 'done' ? today() : ''), review: prefill.review || '', image: '', note: '',
-    list: listFor(status, prefill.date),
-  };
-  cover = prefill.cover ? { url: prefill.cover } : null;
-  render();
-  sheet().showModal();
+/** 从搜索结果、一句话记录或手动填写新建 */
+export function openNew(p) {
+  const status = p.status || 'done';
+  const date = p.date || (status === 'done' ? today() : '');
+  show({
+    id: newId(), kind: p.kind || 'book', title: p.title || '', creator: p.creator || '', year: p.year || '',
+    category: p.category || '', rating: p.rating ?? null, date, review: p.review || '', image: '', note: '',
+    list: listFor(status, date), _cover: p.cover || '',
+  }, true, p.cover ? { url: p.cover } : null);
 }
 
 function listFor(status, date) {
@@ -47,138 +34,183 @@ function categoriesFor(kind) {
   return Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
 }
 
-function starsHtml(v) {
-  return `<div class="rating-row">
-    <span class="stars" id="stars" role="slider" aria-label="评分" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${v || 0}" tabindex="0">★★★★★<span class="fg" style="width:${((v || 0) / 5) * 100}%">★★★★★</span></span>
-    <span class="val">${v ? v.toFixed(1) : ''}</span>
-    ${v ? '<button type="button" class="clear" id="clear-rating">清除</button>' : ''}
-  </div>`;
-}
+function show(d, isNew, initialCover = null) {
+  let cover = initialCover;
+  let coverMenu = false;
+  let coverResults = null;
 
-function render() {
-  const d = draft;
-  const st = statusOf(d);
-  const verbs = VERB[d.kind];
-  const shown = { ...d, _cover: cover ? cover.dataUrl || cover.url : d._cover };
-  const thisYear = new Date().getFullYear();
-  const years = [];
-  for (let y = thisYear; y >= 2000; y--) years.push(String(y));
-  if (st === 'done' && !years.includes(d.list)) years.push(d.list);
-  const notePreview = d._note ?? null;
+  /** 改动：已有条目立即入队同步；新条目只改草稿 */
+  const change = (fields, rerender = true) => {
+    Object.assign(d, fields);
+    if (!isNew) {
+      const item = { id: d.id };
+      for (const f of Object.keys(fields)) if (FIELDS.includes(f)) item[f] = f === 'rating' ? (d.rating ? String(d.rating) : '') : String(d[f] ?? '');
+      queue({ type: 'upsert', item });
+    }
+    if (rerender) sheet.render(html());
+  };
 
-  sheet().innerHTML = `
+  const years = () => {
+    const ys = [];
+    for (let y = new Date().getFullYear(); y >= 1990; y--) ys.push(String(y));
+    if (/^\d{4}$/.test(d.list) && !ys.includes(d.list)) ys.push(d.list);
+    return ys;
+  };
+
+  const html = () => {
+    const st = statusOf(d);
+    const v = VERB[d.kind];
+    const shown = { ...d, _cover: cover ? cover.dataUrl || cover.url : d._cover };
+    return `
     <div class="sheet-h">
-      <button type="button" data-act="close">${original ? '关闭' : '取消'}</button>
-      <h3>${original ? esc(d.title) : `添加${KIND_ZH[d.kind]}`}</h3>
-      <button type="button" class="save" data-act="save">保存</button>
+      <span class="l">${isNew ? '<button type="button" data-act="cancel">取消</button>' : ''}</span>
+      <h3>${isNew ? `添加${KIND_ZH[d.kind]}` : ''}</h3>
+      <span class="r"><button type="button" class="strong" data-act="${isNew ? 'add' : 'done'}" ${isNew && !d.title.trim() ? 'disabled' : ''}>${isNew ? '添加' : '完成'}</button></span>
     </div>
-    <form class="sheet-b" id="item-form" autocomplete="off">
-      <div class="hero">
-        ${coverHtml(shown)}
-        <div class="meta">
-          <h2>${esc(d.title || '未命名')}</h2>
-          <p>${esc([KIND_ZH[d.kind], d.creator, d.year].filter(Boolean).join(' · '))}</p>
-          <div class="cover-actions">
-            <label class="link">相册上传<input type="file" accept="image/*" id="cover-file" hidden></label>
-            <button type="button" class="link" data-act="cover-search">搜索封面</button>
-          </div>
-        </div>
+    <div class="sheet-b">
+      <div class="detail-hero">
+        <button type="button" class="cover-btn ${isMusic(d.kind) ? 'square' : ''}" data-act="cover" aria-label="更换封面">
+          ${coverHtml(shown)}
+          <span class="edit-cover"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/></svg></span>
+        </button>
+        <h2 id="hero-title">${esc(d.title || '未命名')}</h2>
+        <p id="hero-meta">${esc([metaLine(d), d.category].filter(Boolean).join(' · '))}</p>
+        <span class="stars" id="stars" role="slider" tabindex="0" aria-label="评分" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${d.rating || 0}">★★★★★<span class="fg" style="width:calc(${((d.rating || 0) / 5) * 100}% - ${((d.rating || 0) / 5) * 8}px)">★★★★★</span></span>
+        <div class="rating-cap">${d.rating ? `${d.rating.toFixed(1)} 星 · 再点一次可清除` : '轻点星星打分'}</div>
       </div>
-      <div id="cover-results"></div>
+
+      ${coverMenu ? `<div class="menu">
+        <button type="button" data-act="cover-search">搜索封面</button>
+        <label class="menu-label"><button type="button" data-act="cover-pick">从相册选择</button></label>
+      </div>` : ''}
+      ${coverResults != null ? `<div class="results">${coverResults}</div>` : ''}
+      <input type="file" accept="image/*" id="cover-file" hidden>
 
       <div class="seg" id="status-seg">
-        <button type="button" data-s="want" class="${st === 'want' ? 'on' : ''}">${verbs[0]}</button>
-        <button type="button" data-s="doing" class="${st === 'doing' ? 'on' : ''}">${verbs[1]}</button>
-        <button type="button" data-s="done" class="${st === 'done' ? 'on' : ''}">${verbs[2]}</button>
+        ${['want', 'doing', 'done'].map((s, i) => `<button type="button" data-s="${s}" class="${st === s ? 'on' : ''}">${v[i]}</button>`).join('')}
       </div>
 
-      ${st === 'done' ? `<div class="two">
-        <label class="field"><span>归入年份</span><select name="list">${years.map((y) => `<option ${y === d.list ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
-        <label class="field"><span>完成日期</span><input type="date" name="date" value="${esc(d.date)}"></label>
+      ${st === 'done' ? `<div class="list">
+        <label class="row"><span>完成日期</span><input type="date" name="date" value="${esc(d.date)}" max="${today()}"></label>
+        <label class="row"><span>归入年份</span><select name="list">${years().map((y) => `<option ${y === d.list ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
       </div>` : ''}
 
-      <div class="field"><span>评分</span>${starsHtml(d.rating)}</div>
-      <label class="field"><span>短评</span><textarea name="review" maxlength="500" placeholder="一句话感想">${esc(d.review)}</textarea></label>
+      <div class="list"><div class="row"><textarea name="review" maxlength="500" rows="3" placeholder="写一句短评">${esc(d.review)}</textarea></div></div>
 
-      ${original ? `<button type="button" class="note-btn" data-act="note"><span>📝 ${d.note ? '读书笔记' : '写笔记'}</span><small>${d.note ? (notePreview != null ? '有未同步的修改' : '查看 ›') : '›'}</small></button>` : ''}
+      ${isNew ? '' : `<div class="list"><button type="button" class="row" data-act="note"><span>${d.kind === 'book' ? '读书笔记' : '笔记'}</span><span class="val">${d.note || d._note ? '查看' : '添加'} <span class="chev">›</span></span></button></div>`}
 
-      <label class="field"><span>标题</span><input name="title" required maxlength="200" value="${esc(d.title)}"></label>
-      <div class="two">
-        <label class="field"><span>${CREATOR_LABEL[d.kind]}</span><input name="creator" maxlength="200" value="${esc(d.creator)}"></label>
-        <label class="field"><span>出版 / 上映年份</span><input name="year" inputmode="numeric" pattern="\\d{4}" maxlength="4" value="${esc(d.year)}"></label>
+      <p class="list-h">信息</p>
+      <div class="list">
+        <label class="row"><span>标题</span><input name="title" maxlength="200" value="${esc(d.title)}" placeholder="必填"></label>
+        <label class="row"><span>${CREATOR_LABEL[d.kind]}</span><input name="creator" maxlength="200" value="${esc(d.creator)}" placeholder="可选"></label>
+        <label class="row"><span>${d.kind === 'book' ? '出版年份' : d.kind === 'film' ? '上映年份' : '发行年份'}</span><input name="year" inputmode="numeric" maxlength="4" value="${esc(d.year)}" placeholder="可选"></label>
+        <label class="row"><span>分类</span><input name="category" maxlength="40" list="cat-list" value="${esc(d.category)}" placeholder="如 文学、战争、流行"></label>
+        ${isNew ? `<label class="row"><span>类别</span><select name="kind">${['book', 'film', 'song', 'album'].map((k) => `<option value="${k}" ${k === d.kind ? 'selected' : ''}>${KIND_ZH[k]}</option>`).join('')}</select></label>` : ''}
       </div>
-      <label class="field"><span>分类</span><input name="category" maxlength="40" list="cat-list" value="${esc(d.category)}" placeholder="如 文学、推理、战争"></label>
       <datalist id="cat-list">${categoriesFor(d.kind).map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
-      ${original ? '' : `<label class="field"><span>类别</span><select name="kind">${['book', 'film', 'album'].map((k) => `<option value="${k}" ${k === d.kind ? 'selected' : ''}>${KIND_ZH[k]}</option>`).join('')}</select></label>`}
 
-      ${original ? '<button type="button" class="btn ghost danger" data-act="delete" style="margin-top:12px">删除这个条目</button>' : ''}
-    </form>`;
-  bind();
-}
+      ${isNew ? '' : '<div class="list"><button type="button" class="row danger" data-act="delete">从文库中删除</button></div>'}
+    </div>`;
+  };
 
-function readForm() {
-  const f = $('#item-form');
-  for (const el of $$('input[name], textarea[name], select[name]', f)) draft[el.name] = el.value.trim();
-}
+  const sheet = openSheet({
+    tall: true,
+    html: '',
+    onMount(el) {
+      el.onclick = async (e) => {
+        const act = e.target.closest('[data-act]')?.dataset.act;
+        if (act === 'done' || act === 'cancel') sheet.close(true);
+        if (act === 'add') add();
+        if (act === 'delete') remove();
+        if (act === 'note') openNote(d);
+        if (act === 'cover') { coverMenu = !coverMenu; coverResults = null; sheet.render(html()); }
+        if (act === 'cover-pick') $('#cover-file', el).click();
+        if (act === 'cover-search') searchCover();
+        const s = e.target.closest('#status-seg button')?.dataset.s;
+        if (s && s !== statusOf(d)) {
+          if (s === 'done') { const date = d.date || today(); change({ date, list: date.slice(0, 4) }); }
+          else change({ list: listFor(s) });
+        }
+        const pick = e.target.closest('[data-cover]');
+        if (pick) setCover({ url: pick.dataset.cover });
+      };
+      const starsEl = $('#stars', el);
+      starsEl.addEventListener('click', (e) => {
+        const r = starsEl.getBoundingClientRect();
+        const v = Math.min(5, Math.max(0.5, Math.ceil(((e.clientX - r.left - 8) / (r.width - 8)) * 10) / 2));
+        change({ rating: d.rating === v ? null : v });
+      });
+      starsEl.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        change({ rating: Math.min(5, Math.max(0, (d.rating || 0) + (e.key === 'ArrowRight' ? 0.5 : -0.5))) || null });
+        $('#stars', sheet.el).focus();
+      });
+      // 文字字段：离开输入框时保存，不重绘（避免打断输入）
+      $$('input[name], textarea[name], select[name]', el).forEach((input) => {
+        input.addEventListener('change', () => {
+          const name = input.name;
+          let val = input.value.trim();
+          if (name === 'year' && val && !/^\d{4}$/.test(val)) { toast('年份写四位数字，比如 1997'); input.value = d.year; return; }
+          if (name === 'title' && !val) { if (!isNew) { input.value = d.title; return; } }
+          if (name === 'date') { change(val ? { date: val, list: val.slice(0, 4) } : { date: '' }); return; }
+          if (name === 'kind' || name === 'list') { change({ [name]: val }); return; }
+          change({ [name]: val }, false);
+          $('#hero-title', el).textContent = d.title || '未命名';
+          $('#hero-meta', el).textContent = [metaLine(d), d.category].filter(Boolean).join(' · ');
+        });
+        if (isNew && input.name === 'title') input.addEventListener('input', () => {
+          d.title = input.value;
+          $('[data-act="add"]', el).disabled = !input.value.trim();
+        });
+      });
+      $('#cover-file', el).addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try { setCover({ dataUrl: await shrink(file) }); } catch { toast('这张图片读不出来'); }
+      });
+    },
+  });
+  sheet.render(html());
+  if (isNew && !d.title) setTimeout(() => $('input[name="title"]', sheet.el)?.focus(), 350);
 
-function bind() {
-  const s = sheet();
-  s.onclick = async (e) => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'close') s.close();
-    if (act === 'save') save();
-    if (act === 'delete') remove();
-    if (act === 'note') { readForm(); openNote(draft); }
-    if (act === 'cover-search') searchCover();
-    const s2 = e.target.closest('#status-seg button')?.dataset.s;
-    if (s2) {
-      readForm();
-      const was = statusOf(draft);
-      if (s2 === 'done' && was !== 'done') { draft.date = draft.date || today(); draft.list = draft.date.slice(0, 4); }
-      else if (s2 !== 'done') draft.list = listFor(s2);
-      render();
+  function setCover(c) {
+    cover = c; coverMenu = false; coverResults = null;
+    if (!isNew) queue({ type: 'upsert', item: { id: d.id }, cover: c });
+    sheet.render(html());
+  }
+
+  async function searchCover() {
+    coverMenu = false;
+    coverResults = '<div class="spinner"></div>';
+    sheet.render(html());
+    try {
+      const { results } = await api(`/api/lookup?kind=${d.kind}&q=${encodeURIComponent(d.title)}`);
+      coverResults = results.length
+        ? results.slice(0, 8).map((r) => `<button type="button" class="result ${isMusic(d.kind) ? 'square' : ''}" data-cover="${esc(r.cover)}"><img src="${esc(r.cover)}" referrerpolicy="no-referrer" alt=""><span class="txt"><b>${esc(r.title)}</b><small>${esc([r.creator, r.year].filter(Boolean).join(' · '))}</small></span><span class="src">${esc(r.source)}</span></button>`).join('')
+        : '<p class="add-hint">没搜到封面，可以从相册选择。</p>';
+    } catch (e) {
+      coverResults = `<p class="add-hint">${esc(e.message)}</p>`;
     }
-    if (e.target.id === 'clear-rating') { readForm(); draft.rating = null; render(); }
-    const pick = e.target.closest('[data-cover]');
-    if (pick) { readForm(); cover = { url: pick.dataset.cover }; render(); }
-  };
-  const starsEl = $('#stars', s);
-  const setFromPointer = (clientX) => {
-    const r = starsEl.getBoundingClientRect();
-    const v = Math.min(5, Math.max(0.5, Math.ceil(((clientX - r.left) / r.width) * 10) / 2));
-    readForm();
-    draft.rating = draft.rating === v ? null : v;
-    render();
-  };
-  starsEl.addEventListener('click', (e) => setFromPointer(e.clientX));
-  starsEl.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    readForm();
-    draft.rating = Math.min(5, Math.max(0, (draft.rating || 0) + (e.key === 'ArrowRight' ? 0.5 : -0.5))) || null;
-    render();
-    $('#stars', s).focus();
-  });
-  $('[name="date"]', s)?.addEventListener('change', (e) => { if (e.target.value) { readForm(); draft.list = e.target.value.slice(0, 4); render(); } });
-  $('[name="kind"]', s)?.addEventListener('change', () => { readForm(); render(); });
-  $('#cover-file', s).addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    try { readForm(); cover = { dataUrl: await shrink(file) }; render(); } catch { toast('这张图片读不出来'); }
-  });
-  $('#item-form', s).addEventListener('submit', (e) => { e.preventDefault(); save(); });
-}
+    sheet.render(html());
+  }
 
-async function searchCover() {
-  readForm();
-  const box = $('#cover-results');
-  box.innerHTML = '<div class="spinner"></div>';
-  try {
-    const { results } = await api(`/api/lookup?kind=${draft.kind}&q=${encodeURIComponent(draft.title)}`);
-    box.innerHTML = results.length
-      ? `<div class="results">${results.slice(0, 8).map((r) => `<button type="button" class="result ${draft.kind}" data-cover="${esc(r.cover)}"><img src="${esc(r.cover)}" referrerpolicy="no-referrer" alt=""><span><b>${esc(r.title)}</b><small>${esc([r.creator, r.year].filter(Boolean).join(' · '))}</small></span><span class="src">${esc(r.source)}</span></button>`).join('')}</div>`
-      : '<p class="muted small">没搜到，可以从相册上传。</p>';
-  } catch (e) {
-    box.innerHTML = `<p class="muted small">${esc(e.message)}</p>`;
+  function add() {
+    $$('input[name], textarea[name]', sheet.el).forEach((i) => { if (i.name !== 'date') d[i.name] = i.value.trim(); });
+    if (!d.title) return;
+    const item = Object.fromEntries(FIELDS.map((f) => [f, f === 'rating' ? (d.rating ? String(d.rating) : '') : String(d[f] ?? '')]));
+    item.id = d.id;
+    queue({ type: 'upsert', item, ...(cover ? { cover } : {}) });
+    state.filter.kind = isMusic(d.kind) ? 'music' : d.kind;
+    state.filter.status = statusOf(d);
+    state.filter.year = 'all'; state.filter.month = 0;
+    sheet.close(true);
+    toast(`已添加《${d.title}》`);
+  }
+
+  function remove() {
+    if (!confirm(`从文库中删除《${d.title}》？`)) return;
+    queue({ type: 'delete', id: d.id });
+    sheet.close(true);
   }
 }
 
@@ -191,37 +223,4 @@ async function shrink(file) {
   c.height = Math.round(bmp.height * scale);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.85);
-}
-
-function save() {
-  readForm();
-  if (!draft.title) { toast('标题不能为空'); return; }
-  if (draft.year && !/^\d{4}$/.test(draft.year)) { toast('年份写四位数字，比如 1997'); return; }
-  const rating = draft.rating ? String(draft.rating) : '';
-  if (!original) {
-    const item = Object.fromEntries(FIELDS.map((f) => [f, f === 'rating' ? rating : draft[f] ?? '']));
-    item.id = draft.id;
-    queue({ type: 'upsert', item, ...(cover ? { cover } : {}) });
-    state.filter.kind = draft.kind;
-    state.filter.status = statusOf(draft);
-    toast(`已添加《${draft.title}》`);
-  } else {
-    const item = { id: draft.id };
-    for (const f of FIELDS) {
-      const now = f === 'rating' ? rating : String(draft[f] ?? '');
-      const was = f === 'rating' ? (original.rating ? String(original.rating) : '') : String(original[f] ?? '');
-      if (now !== was) item[f] = now;
-    }
-    if (Object.keys(item).length === 1 && !cover) { sheet().close(); return; }
-    queue({ type: 'upsert', item, ...(cover ? { cover } : {}) });
-    toast('已保存，稍后自动同步');
-  }
-  sheet().close();
-}
-
-function remove() {
-  if (!confirm(`删除《${original.title}》？\n（GitHub 的历史记录里仍能找回）`)) return;
-  queue({ type: 'delete', id: original.id });
-  sheet().close();
-  toast(`已删除《${original.title}》`);
 }

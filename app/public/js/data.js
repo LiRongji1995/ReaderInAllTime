@@ -109,7 +109,6 @@ export async function flush() {
     write(OUTBOX_KEY, rest);
     server = { items: data.items, version: data.version, repo: state.repo };
     write(CACHE_KEY, server);
-    toast(data.summary?.length ? `已同步：${data.summary[0]}${data.summary.length > 1 ? ` 等 ${data.summary.length} 项` : ''}` : '已同步');
     if (rest.length) schedule(500);
   } catch (e) {
     if (e instanceof AuthError) { location.reload(); return; }
@@ -130,13 +129,13 @@ export async function flush() {
 
 function updatePill() {
   const n = getOutbox().length;
-  const pill = $('#sync-pill');
+  const dot = $('#sync-dot');
   const count = $('#pending-count');
-  if (count) count.textContent = n;
-  if (!pill) return;
-  pill.hidden = !n && !flushing;
-  pill.classList.toggle('busy', flushing);
-  pill.textContent = flushing ? '同步中' : navigator.onLine ? `${n} 项待同步` : `离线 · ${n} 项待同步`;
+  if (count) count.textContent = n ? `${n} 项` : '无';
+  if (!dot) return;
+  dot.hidden = !n && !flushing;
+  dot.classList.toggle('offline', !navigator.onLine);
+  dot.title = flushing ? '正在同步' : navigator.onLine ? `${n} 项待同步` : `离线，${n} 项待同步`;
 }
 
 addEventListener('online', () => schedule(300));

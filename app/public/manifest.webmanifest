@@ -1,6 +1,6 @@
 {
-  "name": "书影音 · Reader in All Time",
-  "short_name": "书影音",
+  "name": "Z-Library",
+  "short_name": "Z-Library",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

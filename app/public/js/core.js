@@ -3,18 +3,23 @@
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-export const KIND_ZH = { book: '书', film: '电影', album: '专辑' };
-export const UNIT = { book: '本', film: '部', album: '张' };
-export const VERB = { book: ['想读', '在读', '读过'], film: ['想看', '在看', '看过'], album: ['想听', '在听', '听过'] };
-export const CREATOR_LABEL = { book: '作者', film: '导演', album: '歌手 / 乐队' };
+export const KIND_ZH = { book: '书', film: '电影', song: '单曲', album: '专辑' };
+export const UNIT = { book: '本', film: '部', song: '首', album: '张' };
+export const VERB = {
+  book: ['想读', '在读', '读过'], film: ['想看', '在看', '看过'],
+  song: ['想听', '在听', '听过'], album: ['想听', '在听', '听过'],
+};
+export const CREATOR_LABEL = { book: '作者', film: '导演', song: '歌手', album: '歌手' };
+export const isMusic = (k) => k === 'song' || k === 'album';
+export const kindMatches = (filter, k) => filter === 'all' || filter === k || (filter === 'music' && isMusic(k));
 
 export const state = {
   items: [],          // 服务器版本 + 本地未同步修改
   version: null,
   repo: '',
-  view: 'shelf',
-  filter: { kind: 'all', status: 'done', q: '' },
-  loadError: null,   // 最近一次读取书单失败的原因
+  view: 'library',
+  filter: { kind: 'all', status: 'done', year: 'all', month: 0, q: '' },
+  loadError: null,
 };
 
 export class AuthError extends Error {}
@@ -48,7 +53,7 @@ export function esc(s) {
 }
 
 let toastTimer;
-export function toast(msg, ms = 2200) {
+export function toast(msg, ms = 2400) {
   const el = $('#toast');
   el.textContent = msg;
   el.classList.add('show');
@@ -62,8 +67,7 @@ export function statusOf(it) {
 
 export function stars(r) {
   if (!r) return '';
-  const full = Math.floor(r);
-  return '★'.repeat(full) + (r % 1 ? '½' : '') ;
+  return '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '');
 }
 
 export function today() {
@@ -77,7 +81,11 @@ export function newId() {
   return [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
-/** 封面地址：已入库的走 /img/ 代理，刚添加还没同步的直接用来源地址或本地图片 */
+export function metaLine(it) {
+  return [it.creator, it.kind !== 'book' ? it.year : ''].filter(Boolean).join(' · ');
+}
+
+/** 封面地址：已入库的走 /img/，刚添加还没同步的直接用来源地址或本地图片 */
 export function coverSrc(it) {
   if (it._cover) return it._cover;
   if (it.image) return `/img/${it.image.split('/').map(encodeURIComponent).join('/')}`;
@@ -86,9 +94,10 @@ export function coverSrc(it) {
 
 export function coverHtml(it, extra = '') {
   const src = coverSrc(it);
-  const cls = `cover ${it.kind === 'album' ? 'album' : ''} ${statusOf(it) === 'want' ? 'want' : ''} ${extra}`;
+  const sq = isMusic(it.kind);
+  const cls = `cover ${sq ? 'square' : ''} ${statusOf(it) === 'want' ? 'want' : ''} ${extra}`;
   const img = src
-    ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth/this.naturalHeight>${it.kind === 'album' ? 1.2 : 0.85})this.classList.add('meet')" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:${esc(JSON.stringify(it.title))}}))">`
+    ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth/this.naturalHeight>${sq ? 1.2 : 0.85})this.classList.add('meet')" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:${esc(JSON.stringify(it.title))}}))">`
     : `<div class="ph">${esc(it.title)}</div>`;
-  return `<div class="${cls}">${img}${it._pending ? '<i class="pending" title="待同步"></i>' : ''}</div>`;
+  return `<div class="${cls}">${img}${it._pending ? '<i class="pending" aria-label="待同步"></i>' : ''}</div>`;
 }

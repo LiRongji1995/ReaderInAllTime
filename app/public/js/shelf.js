@@ -1,72 +1,88 @@
-// 书架：按类别 / 状态筛选，已完成的按年份分组，3 列封面墙
-import { $, $$, esc, state, statusOf, stars, coverHtml, UNIT, VERB } from './core.js';
+// 文库：类别 / 状态筛选；「已完成」下有按年、按月的时间轴；3 列封面墙
+import { $, $$, esc, state, statusOf, stars, coverHtml, kindMatches, metaLine } from './core.js';
 import { openItem } from './item.js';
 import { refresh } from './data.js';
 
-const ORDER = { book: 0, film: 1, album: 2 };
+const ORDER = { book: 0, film: 1, song: 2, album: 3 };
+const monthOf = (it) => (it.date ? Number(it.date.slice(5, 7)) : 0);
 
-function matches(it) {
+function base() {
   const f = state.filter;
-  if (f.kind !== 'all' && it.kind !== f.kind) return false;
-  if (statusOf(it) !== f.status) return false;
-  if (f.q) {
-    const q = f.q.toLowerCase();
-    return [it.title, it.creator, it.category, it.review, it.year].some((v) => String(v || '').toLowerCase().includes(q));
-  }
-  return true;
+  return state.items.filter((it) => kindMatches(f.kind, it.kind) && statusOf(it) === f.status);
 }
 
-function card(it, no) {
-  const meta = it.kind !== 'book' && it.year ? `${it.year} · ${it.creator}` : it.creator;
+function search(items) {
+  const q = state.filter.q.toLowerCase();
+  if (!q) return items;
+  return items.filter((it) => [it.title, it.creator, it.category, it.review, it.year].some((v) => String(v || '').toLowerCase().includes(q)));
+}
+
+function card(it) {
   return `<button class="card" data-id="${esc(it.id)}">
     ${coverHtml(it)}
-    <div class="no">NO. ${String(no).padStart(2, '0')}</div>
     <div class="t">${esc(it.title)}</div>
-    <div class="m">${esc(meta || ' ')}</div>
+    <div class="m">${esc(metaLine(it)) || '&nbsp;'}</div>
     ${it.rating ? `<div class="st">${stars(it.rating)}</div>` : ''}
   </button>`;
 }
 
-function grid(items) {
-  return `<div class="grid">${items.map((it, i) => card(it, i + 1)).join('')}</div>`;
-}
+const grid = (items) => `<div class="grid">${items.map(card).join('')}</div>`;
 
-function countLabel(items) {
-  const by = {};
-  for (const it of items) by[it.kind] = (by[it.kind] || 0) + 1;
-  return Object.keys(by).sort((a, b) => ORDER[a] - ORDER[b]).map((k) => `${by[k]} ${UNIT[k]}`).join(' · ');
+function renderTimeline(done) {
+  const f = state.filter;
+  const el = $('#timeline');
+  if (f.status !== 'done' || f.q) { el.innerHTML = ''; return; }
+  const years = [...new Set(done.map((it) => it.list))].sort((a, b) => b.localeCompare(a));
+  if (f.year !== 'all' && !years.includes(f.year)) { f.year = 'all'; f.month = 0; }
+  let html = `<div class="chips" role="tablist" aria-label="年份">
+    <button class="chip ${f.year === 'all' ? 'on' : ''}" data-year="all">全部</button>
+    ${years.map((y) => `<button class="chip ${f.year === y ? 'on' : ''}" data-year="${y}">${y}</button>`).join('')}
+  </div>`;
+  if (f.year !== 'all') {
+    const inYear = done.filter((it) => it.list === f.year);
+    const has = new Set(inYear.map(monthOf).filter(Boolean));
+    if (has.size) {
+      html += `<div class="chips months" role="tablist" aria-label="月份">
+        <button class="chip ${!f.month ? 'on' : ''}" data-month="0">全年</button>
+        ${Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<button class="chip ${f.month === m ? 'on' : ''}" data-month="${m}" ${has.has(m) ? '' : 'disabled'}>${m} 月</button>`).join('')}
+      </div>`;
+    } else f.month = 0;
+  }
+  el.innerHTML = html;
+  el.querySelector('.chip.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 }
 
 export function renderShelf() {
   const f = state.filter;
   $$('#kind-seg button').forEach((b) => b.classList.toggle('on', b.dataset.kind === f.kind));
-  $$('#status-chips button').forEach((b) => {
-    const s = b.dataset.status;
-    b.classList.toggle('on', s === f.status);
-    const n = state.items.filter((it) => statusOf(it) === s && (f.kind === 'all' || it.kind === f.kind)).length;
-    const verbs = f.kind === 'all' ? ['想要', '进行中', '已完成'] : VERB[f.kind];
-    b.innerHTML = `${verbs[{ want: 0, doing: 1, done: 2 }[s]]}<span class="n">${n}</span>`;
-  });
+  $$('#status-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.status === f.status));
 
-  const items = state.items.filter(matches);
   const el = $('#shelf');
-  if (!items.length) {
-    if (state.items.length) el.innerHTML = `<div class="empty"><b>这里还空着</b>${f.q ? '换个关键词试试' : '点下方的 + 添加一个'}</div>`;
-    else if (state.loadError) el.innerHTML = `<div class="empty"><b>书单没能读出来</b>${esc(state.loadError)}<br><br><button class="btn ghost" id="retry" style="width:auto">重试</button></div>`;
-    else el.innerHTML = '<div class="empty"><b>正在打开书架…</b><div class="spinner"></div></div>';
+  if (!state.items.length) {
+    $('#timeline').innerHTML = '';
+    el.innerHTML = state.loadError
+      ? `<div class="retry"><b>文库没能读出来</b>${esc(state.loadError)}<br><button id="retry">重试</button></div>`
+      : '<div class="spinner" aria-label="正在载入"></div>';
     return;
   }
 
-  if (f.status === 'done') {
+  let items = base();
+  renderTimeline(items);
+  items = search(items);
+  if (f.status === 'done' && !f.q) {
+    if (f.year !== 'all') items = items.filter((it) => it.list === f.year && (!f.month || monthOf(it) === f.month));
+  }
+  if (!items.length) {
+    el.innerHTML = `<p class="quiet">${f.q ? `没有找到「${esc(f.q)}」` : '暂无'}</p>`;
+    return;
+  }
+  if (f.kind === 'all') items = items.slice().sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
+
+  if (f.status === 'done' && f.year === 'all') {
     const years = [...new Set(items.map((it) => it.list))].sort((a, b) => b.localeCompare(a));
-    el.innerHTML = years.map((y) => {
-      const group = items.filter((it) => it.list === y);
-      // 同一年里：全部视图下先书后电影再音乐；各自保持入库先后顺序
-      if (f.kind === 'all') group.sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
-      return `<div class="group-h"><h2>${esc(y)}</h2><span>${countLabel(group)}</span></div>${grid(group)}`;
-    }).join('');
+    el.innerHTML = years.map((y) => `<h2 class="year-h">${esc(y)}</h2>${grid(items.filter((it) => it.list === y))}`).join('');
   } else {
-    el.innerHTML = `<div class="group-h"><h2>${f.status === 'want' ? '想要' : '进行中'}</h2><span>${countLabel(items)}</span></div>${grid(items)}`;
+    el.innerHTML = grid(items);
   }
 }
 
@@ -75,11 +91,16 @@ export function initShelf() {
     const b = e.target.closest('button'); if (!b) return;
     state.filter.kind = b.dataset.kind; renderShelf();
   });
-  $('#status-chips').addEventListener('click', (e) => {
+  $('#status-tabs').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     state.filter.status = b.dataset.status; renderShelf();
   });
-  $('#shelf-q').addEventListener('input', (e) => { state.filter.q = e.target.value.trim(); renderShelf(); });
+  $('#timeline').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b || b.disabled) return;
+    if (b.dataset.year) { state.filter.year = b.dataset.year; state.filter.month = 0; }
+    if (b.dataset.month) state.filter.month = Number(b.dataset.month);
+    renderShelf();
+  });
   $('#shelf').addEventListener('click', (e) => {
     if (e.target.id === 'retry') { state.loadError = null; renderShelf(); refresh().catch(() => {}); return; }
     const c = e.target.closest('.card'); if (c) openItem(c.dataset.id);

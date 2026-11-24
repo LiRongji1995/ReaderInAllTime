@@ -28,7 +28,7 @@ function upgradeDouban(u) {
 export function parseItunes(json, kind) {
   const list = json?.results || [];
   return list
-    .filter((x) => (kind === 'album' ? x.collectionType === 'Album' || x.wrapperType === 'collection' : true))
+    .filter((x) => (kind === 'album' ? x.collectionType === 'Album' || x.wrapperType === 'collection' : kind === 'song' ? x.kind === 'song' : true))
     .map((x) => ({
       source: 'Apple',
       title: kind === 'album' ? x.collectionName : x.trackName || x.collectionName,
@@ -36,7 +36,8 @@ export function parseItunes(json, kind) {
       year: (x.releaseDate || '').slice(0, 4),
       cover: (x.artworkUrl100 || '').replace(/\/\d+x\d+bb\./, '/600x600bb.'),
       link: x.trackViewUrl || x.collectionViewUrl || '',
-      extra: x.primaryGenreName || '',
+      extra: kind === 'song' ? (x.collectionName || '').replace(/ - Single$/, '') : x.primaryGenreName || '',
+      category: x.primaryGenreName || '',
     }))
     .filter((x) => x.title && x.cover);
 }
@@ -75,6 +76,10 @@ const PROVIDERS = {
       ? getJson(f, `https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(q + ' film')}&prop=pageimages|description&piprop=thumbnail&pithumbsize=500&pilicense=any`).then(parseWikipedia)
       : [],
   ],
+  song: [
+    (f, q) => getJson(f, `https://itunes.apple.com/search?media=music&entity=song&limit=12&country=hk&term=${encodeURIComponent(q)}`).then((j) => parseItunes(j, 'song')),
+    (f, q) => getJson(f, `https://itunes.apple.com/search?media=music&entity=song&limit=6&country=us&term=${encodeURIComponent(q)}`).then((j) => parseItunes(j, 'song')),
+  ],
   album: [
     (f, q) => getJson(f, `https://itunes.apple.com/search?media=music&entity=album&limit=10&country=hk&term=${encodeURIComponent(q)}`).then((j) => parseItunes(j, 'album')),
     (f, q) => getJson(f, `https://itunes.apple.com/search?media=music&entity=album&limit=6&country=us&term=${encodeURIComponent(q)}`).then((j) => parseItunes(j, 'album')),
@@ -91,7 +96,7 @@ export async function lookup(kind, q, fetchImpl = fetch) {
   for (const s of settled) {
     if (s.status === 'rejected') { errors.push(String(s.reason?.message || s.reason)); continue; }
     for (const r of s.value) {
-      const key = `${r.title}|${r.year}`.toLowerCase();
+      const key = `${r.title}|${r.creator}|${r.year}`.toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
       results.push(r);

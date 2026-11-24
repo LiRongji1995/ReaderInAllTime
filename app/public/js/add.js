@@ -1,94 +1,113 @@
-// 添加：按名字搜索（封面 + 基本信息），或一句话记录，或手动填写
-import { $, api, esc, state, toast, today, KIND_ZH } from './core.js';
+// 添加：按名字搜索（封面 + 基本信息）→ 打开新条目；也可一句话记录或手动填写
+import { $, api, esc, state, toast, today, isMusic } from './core.js';
 import { openNew } from './item.js';
+import { openSheet } from './sheet.js';
 
-const sheet = () => $('#add-sheet');
-let kind = 'book';
-let seq = 0;
+const LABEL = { book: '书', film: '电影', song: '音乐' };
+const PLACEHOLDER = { book: '书名或作者', film: '片名', song: '歌名或歌手' };
 
 export function openAdd() {
-  kind = state.filter.kind !== 'all' ? state.filter.kind : 'book';
-  draw();
-  sheet().showModal();
-}
+  const f = state.filter.kind;
+  let kind = f === 'music' ? 'song' : f === 'all' ? 'book' : f;
+  let q = '';
+  let results = null; // null = 还没搜
+  let busy = false;
+  let quick = false;
+  let seq = 0;
 
-function draw() {
-  sheet().innerHTML = `
-    <div class="sheet-h"><button type="button" data-act="close">取消</button><h3>添加</h3><span style="min-width:52px"></span></div>
+  const html = () => `
+    <div class="sheet-h">
+      <span class="l"></span><h3>添加</h3>
+      <span class="r"><button type="button" data-act="close">取消</button></span>
+    </div>
     <div class="sheet-b">
-      <div class="seg" id="add-kind">${['book', 'film', 'album'].map((k) => `<button type="button" data-k="${k}" class="${k === kind ? 'on' : ''}">${KIND_ZH[k]}</button>`).join('')}</div>
-      <form id="add-search" class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="add-q" type="search" enterkeyhint="search" placeholder="输入${KIND_ZH[kind]}名搜索封面" autocomplete="off"></form>
-      <div id="add-results"></div>
-      <div class="divider">或者</div>
-      <form id="quick-form" class="field">
-        <span>一句话记录</span>
-        <div class="quick"><input id="quick-text" class="field" placeholder="昨晚看完了阿拉伯的劳伦斯，四星半" autocomplete="off" style="padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)"><button class="btn primary" type="submit" style="padding:10px 14px">识别</button></div>
+      <div class="seg" id="add-kind">${Object.keys(LABEL).map((k) => `<button type="button" data-k="${k}" class="${k === kind ? 'on' : ''}">${LABEL[k]}</button>`).join('')}</div>
+      <form id="add-search" class="search" style="margin-bottom:14px">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
+        <input id="add-q" type="search" enterkeyhint="search" placeholder="${PLACEHOLDER[kind]}" autocomplete="off" value="${esc(q)}">
       </form>
-      <button type="button" class="btn ghost" data-act="manual">手动填写</button>
+      <div id="add-results">${resultsHtml()}</div>
+      <div class="list">
+        ${quick
+          ? `<form class="quick-in" id="quick-form"><input id="quick-text" placeholder="例：昨晚看完了阿拉伯的劳伦斯，四星半" autocomplete="off"><button class="link" type="submit">识别</button></form>`
+          : '<button type="button" class="row action" data-act="quick">用一句话记录</button>'}
+        <button type="button" class="row action" data-act="manual">手动填写</button>
+      </div>
     </div>`;
-}
 
-async function search(q, preset = {}) {
-  const box = $('#add-results');
-  if (!q) { box.innerHTML = ''; return; }
-  const my = ++seq;
-  box.innerHTML = '<div class="spinner"></div>';
-  try {
-    const { results, errors } = await api(`/api/lookup?kind=${kind}&q=${encodeURIComponent(q)}`);
-    if (my !== seq) return;
-    const dupe = state.items.find((it) => it.kind === kind && it.title === q);
-    box.innerHTML = (dupe ? `<p class="muted small">书架里已经有《${esc(dupe.title)}》了。</p>` : '') + (results.length
-      ? `<div class="results">${results.map((r, i) => `<button type="button" class="result ${kind}" data-i="${i}">
+  function resultsHtml() {
+    if (busy) return '<div class="spinner"></div>';
+    if (results == null) return '';
+    if (!results.length) return `<p class="add-hint">没有找到「${esc(q)}」，可以手动填写。</p>`;
+    const dupe = state.items.find((it) => it.title === q && (it.kind === kind || (isMusic(kind) && isMusic(it.kind))));
+    return (dupe ? `<p class="add-hint" style="margin-top:0">文库里已经有《${esc(dupe.title)}》了</p>` : '')
+      + `<div class="results">${results.map((r, i) => `<button type="button" class="result ${isMusic(kind) ? 'square' : ''}" data-i="${i}">
           <img src="${esc(r.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">
-          <span><b>${esc(r.title)}</b><small>${esc([r.creator, r.year, r.extra].filter(Boolean).join(' · '))}</small></span>
-          <span class="src">${esc(r.source)}</span></button>`).join('')}</div>`
-      : `<p class="muted small">没搜到「${esc(q)}」${errors.length ? '（部分来源暂时连不上）' : ''}，可以手动填写。</p>`);
-    box.onclick = (e) => {
-      const b = e.target.closest('[data-i]'); if (!b) return;
-      const r = results[Number(b.dataset.i)];
-      sheet().close();
-      openNew({ kind, title: r.title, creator: r.creator, year: r.year, cover: r.cover, ...preset });
-    };
-  } catch (e) {
-    if (my === seq) box.innerHTML = `<p class="muted small">${esc(e.message)}</p>`;
+          <span class="txt"><b>${esc(r.title)}</b><small>${esc([r.creator, r.extra, r.year].filter(Boolean).join(' · '))}</small></span>
+          <span class="src">${esc(r.source)}</span></button>`).join('')}</div>`;
   }
-}
 
-export function initAdd() {
-  const s = sheet();
-  s.addEventListener('click', (e) => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'close') s.close();
-    if (act === 'manual') { s.close(); openNew({ kind, title: $('#add-q').value.trim() }); }
-    const k = e.target.closest('#add-kind button')?.dataset.k;
-    if (k) { const q = $('#add-q').value; kind = k; draw(); $('#add-q').value = q; search(q.trim()); }
-  });
-  s.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (e.target.id === 'add-search') { $('#add-q').blur(); search($('#add-q').value.trim()); }
-    if (e.target.id === 'quick-form') {
-      const text = $('#quick-text').value.trim();
-      if (!text) return;
-      const btn = e.target.querySelector('button');
-      btn.disabled = true; btn.textContent = '识别中';
-      try {
-        const p = await api('/api/quick', { method: 'POST', body: { text, today: today() } });
-        kind = p.kind;
-        draw();
-        $('#add-q').value = p.title;
-        toast(`识别为${KIND_ZH[p.kind]}《${p.title}》，选一个封面`);
-        await search(p.title, { status: p.status, rating: p.rating, date: p.date, review: p.review });
-      } catch (err) {
-        toast(err.status === 501 ? '一句话记录需要部署到 Cloudflare 后才能用' : err.message, 3500);
-        btn.disabled = false; btn.textContent = '识别';
-      }
+  const refreshResults = () => { const el = $('#add-results', sheet.el); if (el) el.innerHTML = resultsHtml(); };
+
+  async function search(text, preset = {}) {
+    q = text.trim();
+    if (!q) { results = null; refreshResults(); return; }
+    const my = ++seq;
+    busy = true; refreshResults();
+    try {
+      const data = await api(`/api/lookup?kind=${kind}&q=${encodeURIComponent(q)}`);
+      if (my !== seq) return;
+      results = data.results;
+      if (preset.status && results.length === 0) { sheet.close(true); openNew({ kind, title: q, ...preset }); return; }
+      sheet._preset = preset;
+    } catch (e) {
+      if (my !== seq) return;
+      results = []; toast(e.message);
+    } finally {
+      if (my === seq) { busy = false; refreshResults(); }
     }
+  }
+
+  let timer;
+  const sheet = openSheet({
+    tall: true,
+    onMount(el) {
+      el.onclick = (e) => {
+        const act = e.target.closest('[data-act]')?.dataset.act;
+        if (act === 'close') sheet.close();
+        if (act === 'manual') { sheet.close(true); openNew({ kind, title: q }); }
+        if (act === 'quick') { quick = true; sheet.render(html()); $('#quick-text', el).focus(); }
+        const k = e.target.closest('#add-kind button')?.dataset.k;
+        if (k && k !== kind) { kind = k; results = null; sheet.render(html()); if (q) search(q); }
+        const r = e.target.closest('[data-i]');
+        if (r) {
+          const hit = results[Number(r.dataset.i)];
+          sheet.close(true);
+          openNew({ kind, title: hit.title, creator: hit.creator, year: hit.year, cover: hit.cover, category: kind === 'song' ? hit.category : '', ...(sheet._preset || {}) });
+        }
+      };
+      $('#add-q', el).addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => search(e.target.value), 400); });
+      $('#add-search', el).addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); $('#add-q', el).blur(); search($('#add-q', el).value); });
+      $('#quick-form', el)?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = $('#quick-text', el).value.trim();
+        if (!text) return;
+        const btn = e.target.querySelector('button');
+        btn.disabled = true; btn.textContent = '识别中…';
+        try {
+          const p = await api('/api/quick', { method: 'POST', body: { text, today: today() } });
+          kind = p.kind === 'album' ? 'song' : p.kind;
+          quick = false;
+          sheet.render(html());
+          $('#add-q', el).value = p.title;
+          await search(p.title, { status: p.status, rating: p.rating, date: p.date, review: p.review });
+        } catch (err) {
+          toast(err.message, 3500);
+          btn.disabled = false; btn.textContent = '识别';
+        }
+      });
+    },
   });
-  let t;
-  s.addEventListener('input', (e) => {
-    if (e.target.id !== 'add-q') return;
-    clearTimeout(t);
-    t = setTimeout(() => search(e.target.value.trim()), 450);
-  });
+  sheet.render(html());
+  setTimeout(() => $('#add-q', sheet.el)?.focus(), 350);
 }

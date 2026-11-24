@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the homepage from data/library.csv.
 
-Edit data/library.csv (one row per book, film or album) and data/intro.md --
+Edit data/library.csv (one row per book, film, song or album) and data/intro.md --
 directly, or through the web app in app/ -- then run:
 
     python3 scripts/build_page.py
@@ -17,9 +17,9 @@ Requires Pillow (pip install Pillow==11.0.0).
 library.csv columns
   id        stable id (8 hex chars), used by the app
   list      year finished (2026 / 2025 / ...), "reading" (in progress) or "watchlist" (want)
-  kind      book | film | album
+  kind      book | film | song | album
   title     display title
-  creator   author (book), director (film) or artist (album)
+  creator   author (book), director (film) or artist (song / album)
   year      release year (optional)
   category  free text, used for the statistics chart
   rating    1-5 (blank = not rated; halves like 4.5 allowed)
@@ -45,9 +45,9 @@ README = ROOT / "README.md"
 
 THEMES = {
     "light": dict(bg="#F5F1EA", ink="#2F2B27", sub="#8A8178", num="#8A9A86", mat="#FFFFFF", shadow="0.20",
-                  star="#D08C5B", track="#E7E0D5", book="#8A9A86", film="#D9A27C", album="#8FA3B5"),
+                  star="#D08C5B", track="#E7E0D5", book="#8A9A86", film="#D9A27C", song="#8FA3B5", album="#8FA3B5"),
     "dark": dict(bg="#191817", ink="#EDE6DC", sub="#9C948A", num="#9DAE98", mat="#24221F", shadow="0.55",
-                 star="#D9A27C", track="#2C2926", book="#8FA08B", film="#C9865A", album="#62778A"),
+                 star="#D9A27C", track="#2C2926", book="#8FA08B", film="#C9865A", song="#62778A", album="#62778A"),
 }
 SERIF = "'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif"
 SANS = "-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif"
@@ -55,13 +55,13 @@ SANS = "-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK S
 W, COLS, PER_PAGE = 1000, 3, 9
 COL_W = W / COLS
 TOP, BOTTOM = 60, 30
-KINDS = ("book", "film", "album")
-FRAME = {"book": (190, 272), "film": (190, 285), "album": (230, 230)}
-UNIT = {"book": "本", "film": "部", "album": "张"}
+KINDS = ("book", "film", "song", "album")
+FRAME = {"book": (190, 272), "film": (190, 285), "song": (230, 230), "album": (230, 230)}
+UNIT = {"book": "本", "film": "部", "song": "首", "album": "张"}
 LABEL = {"book": ("Read", "读过的书", "READ"), "film": ("Watched", "看过的电影", "WATCHED"),
-         "album": ("Listened", "听过的专辑", "LISTENED")}
-NOW = {"book": ("Reading", "在读"), "film": ("Watching", "在看"), "album": ("Listening", "在听")}
-WANT = {"book": ("To read", "想读"), "film": ("To watch", "想看"), "album": ("To listen", "想听")}
+         "song": ("Listened", "听过的歌", "SONGS"), "album": ("Albums", "听过的专辑", "ALBUMS")}
+NOW = {"book": ("Reading", "在读"), "film": ("Watching", "在看"), "song": ("Listening", "在听"), "album": ("Listening", "在听")}
+WANT = {"book": ("To read", "想读"), "film": ("To watch", "想看"), "song": ("To listen", "想听"), "album": ("To listen", "想听")}
 SPECIAL = ("reading", "watchlist")
 
 
@@ -83,7 +83,7 @@ def load():
 
 
 def meta_line(r):
-    return f"{r['year']} · {r['creator']}" if r["kind"] in ("film", "album") and r["year"] else r["creator"]
+    return f"{r['year']} · {r['creator']}" if r["kind"] in ("film", "song", "album") and r["year"] else r["creator"]
 
 
 def stars(v):
@@ -275,7 +275,7 @@ def main():
                 if len(kinds) > 1:
                     body.append(f"#### {WANT[k][0]} · {WANT[k][1]}")
                 body.append(gallery(f"watchlist-{k}s", [r for r in watch if r["kind"] == k], k,
-                                    f"{WANT[k][1]}的{ {'book': '书', 'film': '电影', 'album': '专辑'}[k] }", grey=True))
+                                    f"{WANT[k][1]}的{ {'book': '书', 'film': '电影', 'song': '歌', 'album': '专辑'}[k] }", grey=True))
             sections.append("\n\n".join(body + ["<br>"]))
 
     readme = f'''<!-- 本页由 scripts/build_page.py 根据 data/library.csv 与 data/intro.md 自动生成。

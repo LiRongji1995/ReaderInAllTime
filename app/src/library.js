@@ -2,8 +2,8 @@
 
 import { COLUMNS } from './csv.js';
 
-export const KINDS = ['book', 'film', 'album'];
-export const KIND_ZH = { book: '书', film: '电影', album: '专辑' };
+export const KINDS = ['book', 'film', 'song', 'album'];
+export const KIND_ZH = { book: '书', film: '电影', song: '单曲', album: '专辑' };
 const EDITABLE = ['list', 'kind', 'title', 'creator', 'year', 'category', 'rating', 'date', 'review'];
 const LIMITS = { title: 200, creator: 200, category: 40, review: 500 };
 
@@ -23,7 +23,7 @@ function clean(field, value) {
       if (!/^(\d{4}|reading|watchlist)$/.test(v)) throw new ValidationError(`list 只能是年份、reading 或 watchlist：${v}`);
       break;
     case 'kind':
-      if (!KINDS.includes(v)) throw new ValidationError(`kind 只能是 book / film / album：${v}`);
+      if (!KINDS.includes(v)) throw new ValidationError(`kind 只能是 book / film / song / album：${v}`);
       break;
     case 'title':
       if (!v) throw new ValidationError('标题不能为空');

@@ -2,18 +2,18 @@
 
 const SYSTEM = `你是一个书影音记录助手。用户会用一句中文描述读书、看电影或听专辑的情况。
 只输出一个 JSON 对象，不要任何解释，字段如下：
-{"kind":"book|film|album","title":"作品名（不带书名号）","status":"want|doing|done","rating":数字或null,"date":"YYYY-MM-DD 或空字符串","review":"一句话感想，没有就空字符串"}
+{"kind":"book|film|song|album","title":"作品名（不带书名号）","status":"want|doing|done","rating":数字或null,"date":"YYYY-MM-DD 或空字符串","review":"一句话感想，没有就空字符串"}
 规则：
 - 读/看完/听完 → done；在读/正在看/听到一半 → doing；想读/想看/想听/种草 → want
 - 评分按 5 分制，可以有 .5；「四星半」=4.5，「满分」=5，「十分制8分」=4；没提评分就 null
 - 「今天」「昨晚」「上周六」等换算成具体日期，今天是 {TODAY}；没提就空字符串
-- 书、小说、读 → book；电影、片子、看 → film；专辑、唱片、听 → album`;
+- 书、小说、读 → book；电影、片子、看 → film；歌、单曲、听 → song；明确说专辑、唱片 → album`;
 
 export function extractJson(text) {
   const m = String(text || '').replace(/<think>[\s\S]*?<\/think>/g, '').match(/\{[\s\S]*\}/);
   if (!m) throw new Error('没能理解这句话');
   const o = JSON.parse(m[0]);
-  const kind = ['book', 'film', 'album'].includes(o.kind) ? o.kind : 'book';
+  const kind = ['book', 'film', 'song', 'album'].includes(o.kind) ? o.kind : 'book';
   const status = ['want', 'doing', 'done'].includes(o.status) ? o.status : 'done';
   let rating = Number(o.rating);
   rating = rating >= 0.5 && rating <= 5 ? Math.round(rating * 2) / 2 : null;
