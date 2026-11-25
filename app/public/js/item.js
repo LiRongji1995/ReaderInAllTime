@@ -133,7 +133,7 @@ function show(d, isNew, initialCover = null) {
         const s = e.target.closest('#status-seg button')?.dataset.s;
         if (s && s !== statusOf(d)) {
           if (s === 'done') { const date = d.date || today(); change({ date, list: date.slice(0, 4) }); }
-          else change({ list: listFor(s) });
+          else change(d.date ? { list: listFor(s), date: '' } : { list: listFor(s) }); // 想要 / 进行中 没有完成日期
         }
         const pick = e.target.closest('[data-cover]');
         if (pick) setCover({ url: pick.dataset.cover });
