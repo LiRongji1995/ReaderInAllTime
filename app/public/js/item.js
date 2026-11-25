@@ -23,6 +23,8 @@ export function openNew(p) {
   }, true, p.cover ? { url: p.cover } : null);
 }
 
+const fmtDate = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? `${Number(v.slice(0, 4))}年${Number(v.slice(5, 7))}月${Number(v.slice(8, 10))}日` : '未设置');
+
 function listFor(status, date) {
   if (status === 'want') return 'watchlist';
   if (status === 'doing') return 'reading';
@@ -53,7 +55,7 @@ function show(d, isNew, initialCover = null) {
 
   const years = () => {
     const ys = [];
-    for (let y = new Date().getFullYear(); y >= 1990; y--) ys.push(String(y));
+    for (let y = new Date().getFullYear(); y >= 1950; y--) ys.push(String(y));
     if (/^\d{4}$/.test(d.list) && !ys.includes(d.list)) ys.push(d.list);
     return ys;
   };
@@ -92,7 +94,7 @@ function show(d, isNew, initialCover = null) {
       </div>
 
       ${st === 'done' ? `<div class="list">
-        <label class="row date"><span>完成日期</span><span class="val ${d.date ? '' : 'empty'}">${d.date ? `${Number(d.date.slice(0, 4))}年${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8, 10))}日` : '未设置'}</span><input type="date" name="date" value="${esc(d.date)}" max="${today()}" aria-label="完成日期"></label>
+        <div class="row date ${d.date ? 'has' : ''}"><span>完成日期</span><span class="val ${d.date ? '' : 'empty'}" id="date-val">${fmtDate(d.date)}</span>${d.date ? '<button type="button" class="date-clear" data-act="date-clear" aria-label="清除完成日期">清除</button>' : ''}<input type="date" id="date-in" value="${esc(d.date)}" max="${today()}" aria-label="完成日期"></div>
         <label class="row"><span>归入年份</span><select name="list">${years().map((y) => `<option ${y === d.list ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
       </div>` : ''}
 
@@ -123,6 +125,7 @@ function show(d, isNew, initialCover = null) {
         if (act === 'done' || act === 'cancel') sheet.close(true);
         if (act === 'add') add();
         if (act === 'delete') remove();
+        if (act === 'date-clear') change({ date: '' });
         if (act === 'note') openNote(d);
         if (act === 'cover') { coverMenu = !coverMenu; coverResults = null; sheet.render(html()); }
         if (act === 'cover-pick') $('#cover-file', el).click();
@@ -146,6 +149,24 @@ function show(d, isNew, initialCover = null) {
         change({ rating: Math.min(5, Math.max(0, (d.rating || 0) + (e.key === 'ArrowRight' ? 0.5 : -0.5))) || null });
         $('#stars', sheet.el).focus({ preventScroll: true });
       });
+      // 完成日期：滚动/点选时只更新显示的文字；选择器关闭后才保存并重绘。
+      // （iOS 一打开选择器就会填入今天并触发 change，若此时重绘，选择器会被立刻关掉）
+      const dateIn = $('#date-in', el);
+      if (dateIn) {
+        const touch = matchMedia('(pointer: coarse)').matches;
+        const show = () => { const v = $('#date-val', el); v.textContent = fmtDate(dateIn.value); v.classList.toggle('empty', !dateIn.value); };
+        const commit = () => {
+          const v = dateIn.value;
+          if (v === d.date) return;
+          if (v && v > today()) { toast('完成日期不能晚于今天'); dateIn.value = d.date; show(); return; }
+          change(v ? { date: v, list: v.slice(0, 4) } : { date: '' });
+        };
+        dateIn.addEventListener('input', show);
+        dateIn.addEventListener('change', () => { show(); if (!touch) commit(); });
+        // 稍等一下再保存：若是点了「完成」等按钮导致失焦，先让那次点击生效，再重绘
+        dateIn.addEventListener('blur', () => { if (touch) setTimeout(commit, 250); });
+        dateIn.addEventListener('click', () => { if (!touch) { try { dateIn.showPicker(); } catch { /* 不支持就用默认行为 */ } } });
+      }
       // 文字字段：离开输入框时保存，不重绘（避免打断输入）
       $$('input[name], textarea[name], select[name]', el).forEach((input) => {
         input.addEventListener('change', () => {
@@ -153,8 +174,9 @@ function show(d, isNew, initialCover = null) {
           let val = input.value.trim();
           if (name === 'year' && val && !/^\d{4}$/.test(val)) { toast('年份写四位数字，比如 1997'); input.value = d.year; return; }
           if (name === 'title' && !val) { if (!isNew) { input.value = d.title; return; } }
-          if (name === 'date') { change(val ? { date: val, list: val.slice(0, 4) } : { date: '' }); return; }
-          if (name === 'kind' || name === 'list') { change({ [name]: val }); return; }
+          // 改了归入年份、而完成日期在另一年：日期已经对不上了，清掉，避免「2019 年读完」却写着 2026 年 3 月
+          if (name === 'list') { change(d.date && d.date.slice(0, 4) !== val ? { list: val, date: '' } : { list: val }); return; }
+          if (name === 'kind') { change({ [name]: val }); return; }
           change({ [name]: val }, false);
           $('#hero-title', el).textContent = d.title || '未命名';
           $('#hero-meta', el).textContent = [metaLine(d), d.category].filter(Boolean).join(' · ');
@@ -164,7 +186,6 @@ function show(d, isNew, initialCover = null) {
           $('[data-act="add"]', el).disabled = !input.value.trim();
         });
       });
-      $('input[type=date]', el)?.addEventListener('click', (e) => { try { e.target.showPicker(); } catch { /* iOS 自己会弹出 */ } });
       $('#cover-file', el).addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -197,7 +218,9 @@ function show(d, isNew, initialCover = null) {
   }
 
   async function add() {
-    $$('input[name], textarea[name]', sheet.el).forEach((i) => { if (i.name !== 'date') d[i.name] = i.value.trim(); });
+    $$('input[name], textarea[name]', sheet.el).forEach((i) => { d[i.name] = i.value.trim(); });
+    const dateIn = $('#date-in', sheet.el);
+    if (dateIn && dateIn.value !== d.date) { d.date = dateIn.value; if (d.date) d.list = d.date.slice(0, 4); }
     if (!d.title) return;
     const item = Object.fromEntries(FIELDS.map((f) => [f, f === 'rating' ? (d.rating ? String(d.rating) : '') : String(d[f] ?? '')]));
     item.id = d.id;
