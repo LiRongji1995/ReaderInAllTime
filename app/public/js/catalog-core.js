@@ -5,7 +5,8 @@
 export function itunesUrls(kind, q) {
   const t = encodeURIComponent(q);
   // 香港、台湾商店中文歌最全；美国商店的英文歌排序最准。三家合并，按「几家都有、排得靠前」排序
-  const stores = ['hk', 'tw', 'us'];
+  // 华语歌主要靠服务器上的 QQ 音乐；Apple 只查香港（粤语/港台）和美国（英文）两家，少发请求免得被限流
+  const stores = ['hk', 'us'];
   if (kind === 'song') return stores.map((c) => `https://itunes.apple.com/search?media=music&entity=song&limit=15&country=${c}&term=${t}`);
   if (kind === 'album') return stores.map((c) => `https://itunes.apple.com/search?media=music&entity=album&limit=10&country=${c}&term=${t}`);
   if (kind === 'tv') return ['us', 'hk'].map((c) => `https://itunes.apple.com/search?media=tvShow&entity=tvSeason&limit=10&country=${c}&term=${t}`);

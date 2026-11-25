@@ -1,7 +1,7 @@
 // 按名字搜封面和基本信息。全部是无需 API Key 的公开接口：
 //   书    微信读书搜索（含起点等网络小说）+ 豆瓣读书联想（Apple Books 由手机端直接查，见 public/js/catalog.js）
 //   电影  中文维基百科搜索（容错、认中文片名）→ 对应英文条目的海报与年份 + 豆瓣电影联想 + 英文维基百科
-//   音乐  由手机端直接查 iTunes —— Cloudflare 的服务器 IP 会被 Apple 限流（429）
+//   音乐  QQ 音乐搜索（华语最全，简体歌名）；Apple 由手机端直接查（Cloudflare 的 IP 会被 Apple 限流）
 // 想接入 TMDB 等需要 Key 的来源时，在 PROVIDERS 里加一项即可。
 
 import { parseItunes, rank } from '../public/js/catalog-core.js';
@@ -52,6 +52,23 @@ export async function wereadCategory(cat, index = 0, fetchImpl = fetch) {
   const url = `https://weread.qq.com/web/bookListInCategory/${cat}${index ? `?maxIndex=${Number(index)}` : ''}`;
   const j = await getJson(fetchImpl, url);
   return { results: parseWeread(j), more: !!j.hasMore };
+}
+
+/** QQ 音乐搜索：歌名、歌手、专辑、发行年份，封面按专辑 mid 拼 */
+export function parseQQMusic(json) {
+  const list = json?.data?.song?.list || [];
+  return list.map((s, i) => ({
+    _pos: i,
+    _store: 'qq',
+    source: 'QQ音乐',
+    title: String(s.songname || '').trim(),
+    creator: (s.singer || []).map((a) => a.name).join(' & '),
+    year: s.pubtime ? String(new Date(s.pubtime * 1000).getUTCFullYear()) : '',
+    cover: s.albummid ? `https://y.gtimg.cn/music/photo_new/T002R500x500M000${s.albummid}.jpg` : '',
+    link: s.songmid ? `https://y.qq.com/n/ryqq/songDetail/${s.songmid}` : '',
+    extra: String(s.albumname || '').trim(),
+    category: '',
+  })).filter((r) => r.title && r.cover);
 }
 
 export function parseWikipedia(json) {
@@ -129,7 +146,9 @@ const PROVIDERS = {
     (f, q) => zhWikiFilms(f, q, 'tv'),
     (f, q) => getJson(f, `https://movie.douban.com/j/subject_suggest?q=${encodeURIComponent(q)}`, { Referer: 'https://movie.douban.com/' }).then((j) => parseDouban(j, 'film')),
   ],
-  song: [],
+  song: [
+    (f, q) => getJson(f, `https://c.y.qq.com/soso/fcgi-bin/client_search_cp?format=json&n=20&p=1&w=${encodeURIComponent(q)}`, { Referer: 'https://y.qq.com/' }).then(parseQQMusic),
+  ],
   album: [],
 };
 
@@ -147,7 +166,7 @@ export async function lookup(kind, q, fetchImpl = fetch) {
 }
 
 // ---------- 下载封面 ----------
-const IMAGE_HOSTS = /(^|\.)(doubanio\.com|mzstatic\.com|wikimedia\.org|tmdb\.org|themoviedb\.org|weread\.qq\.com|myqcloud\.com)$/;
+const IMAGE_HOSTS = /(^|\.)(doubanio\.com|mzstatic\.com|wikimedia\.org|tmdb\.org|themoviedb\.org|weread\.qq\.com|myqcloud\.com|gtimg\.cn)$/;
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 export async function fetchCover(url, fetchImpl = fetch) {

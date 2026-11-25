@@ -69,7 +69,14 @@ async function resolveCovers(ops, fetchImpl) {
   for (const op of ops) {
     if (op.type !== 'upsert' || !op.cover) continue;
     const id = String(op.item?.id || '');
-    const img = op.cover.dataUrl ? decodeDataUrl(op.cover.dataUrl) : await fetchCover(op.cover.url, fetchImpl);
+    let img;
+    try {
+      img = op.cover.dataUrl ? decodeDataUrl(op.cover.dataUrl) : await fetchCover(op.cover.url, fetchImpl);
+    } catch (e) {
+      // 封面取不到不该连累条目本身：照常保存，只是没有封面（之后可以在详情里换）
+      console.warn(`cover skipped for ${id}: ${e.message}`);
+      continue;
+    }
     const path = `assets/library/${id}-${Date.now().toString(36)}.${img.ext}`;
     covers.set(id, path);
     files.push({ path, bytes: img.bytes });

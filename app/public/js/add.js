@@ -96,7 +96,11 @@ export function openAdd() {
         }
       };
       mountDiscover();
-      $('#add-q', el).addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => search(e.target.value), 400); });
+      // 中文输入法拼写拼音时（xu、xul…）不要搜，选好字（compositionend）再搜；停手 600ms 后才发请求
+      const qIn = $('#add-q', el);
+      const later = () => { clearTimeout(timer); timer = setTimeout(() => search(qIn.value), 600); };
+      qIn.addEventListener('input', (e) => { if (!e.isComposing) later(); });
+      qIn.addEventListener('compositionend', later);
       $('#add-search', el).addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); $('#add-q', el).blur(); search($('#add-q', el).value); });
       $('#quick-form', el)?.addEventListener('submit', async (e) => {
         e.preventDefault();

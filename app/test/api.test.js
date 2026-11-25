@@ -64,11 +64,12 @@ describe('library + sync', () => {
     expect(img.headers.get('Content-Type')).toBe('image/jpeg');
   });
 
-  it('downloads remote covers only from known hosts', async () => {
+  it('never downloads covers from unknown hosts, but still saves the item', async () => {
     const ops = [{ type: 'upsert', item: { id: 'dddd0002', list: '2026', kind: 'film', title: 'X' }, cover: { url: 'https://evil.example/x.jpg' } }];
-    const res = await call(req('/api/sync', { method: 'POST', body: { ops } }));
-    expect(res.status).toBe(502);
-    expect(store.commits).toHaveLength(0);
+    const data = await (await call(req('/api/sync', { method: 'POST', body: { ops } }))).json();
+    expect(store.commits).toHaveLength(1);
+    expect(store.commits[0].paths).toEqual(['data/library.csv']);
+    expect(data.items.find((x) => x.id === 'dddd0002').image).toBe('');
   });
 
   it('returns 400 for invalid edits and commits nothing', async () => {

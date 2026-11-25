@@ -85,3 +85,11 @@ describe('lookup relevance', () => {
     expect(rank(films, '不知道的秘密').map((x) => x.title)).toEqual(['不能说的·秘密']);
   });
 });
+
+describe('qq music', () => {
+  it('parses songs with artists, album, year and a 500px cover', async () => {
+    const { parseQQMusic } = await import('../src/lookup.js');
+    const out = parseQQMusic({ data: { song: { list: [{ songname: '犯贱', singer: [{ name: '徐良' }, { name: '阿悄' }], albumname: '犯贱', albummid: '003e3ohO0HKzIL', pubtime: 1293120000, songmid: 'x' }] } } });
+    expect(out[0]).toMatchObject({ source: 'QQ音乐', title: '犯贱', creator: '徐良 & 阿悄', year: '2010', extra: '犯贱', cover: 'https://y.gtimg.cn/music/photo_new/T002R500x500M000003e3ohO0HKzIL.jpg' });
+  });
+});

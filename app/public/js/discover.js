@@ -102,8 +102,8 @@ async function recommend(kind) {
   const artists = favourites(['song', 'album'], (it) => it.creator).slice(0, 2);
   if (!artists.length) return notOwned('song', await appleChart('zh', 'top').catch(() => [])).slice(0, 12).map((r) => ({ ...r, reason: '华语热门' }));
   const lists = await Promise.all(artists.map(async (a) => {
-    const res = await fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=15&country=hk&term=${encodeURIComponent(a)}`);
-    return parseItunes(await res.json(), 'song').filter((r) => norm(r.creator).includes(norm(a))).map((r) => ({ ...r, reason: `你常听 ${a}` }));
+    const d = await api(`/api/lookup?kind=song&q=${encodeURIComponent(a)}`).catch(() => ({ results: [] }));
+    return d.results.filter((r) => norm(r.creator).includes(norm(toSimp(a).split(/\s*&\s*/)[0]))).map((r) => ({ ...r, reason: `你常听 ${a.split(/\s*&\s*/)[0]}` }));
   }));
   const seen = new Set();
   return notOwned('song', lists.flat()).filter((r) => (seen.has(norm(r.title)) ? false : seen.add(norm(r.title)))).slice(0, 15);

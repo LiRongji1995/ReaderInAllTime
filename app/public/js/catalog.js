@@ -2,12 +2,17 @@
 import { api } from './core.js';
 import { itunesUrls, parseItunes, rank } from './catalog-core.js';
 
+const cache = new Map(); // 同一次打开 App 里，同样的关键词不重复请求
+let appleBlockedUntil = 0; // Apple 限流（429）后暂停一会儿，别越查越被封
+
 async function apple(kind, q) {
+  if (Date.now() < appleBlockedUntil) return [];
   const lists = await Promise.allSettled(itunesUrls(kind, q).map(async (u) => {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 8000);
     try {
       const res = await fetch(u, { signal: ctrl.signal });
+      if (res.status === 429 || res.status === 403) { appleBlockedUntil = Date.now() + 60_000; throw new Error('Apple 限流'); }
       if (!res.ok) throw new Error(`Apple ${res.status}`);
       return parseItunes(await res.json(), kind, (u.match(/country=(\w+)/) || [])[1]);
     } finally { clearTimeout(t); }
@@ -18,6 +23,8 @@ async function apple(kind, q) {
 export async function searchCatalog(kind, q) {
   q = q.trim();
   if (!q) return [];
+  const key = `${kind}|${q}`;
+  if (cache.has(key)) return cache.get(key);
   const [server, local] = await Promise.allSettled([
     api(`/api/lookup?kind=${kind}&q=${encodeURIComponent(q)}`),
     apple(kind, q),
@@ -27,8 +34,10 @@ export async function searchCatalog(kind, q) {
     ...(local.status === 'fulfilled' ? local.value : []),
   ];
   if (!all.length && server.status === 'rejected') throw server.reason;
-  // 音乐只有 Apple 一个来源；书和电影里服务器来源（中文资料更准）排前面，排序时同分保持这个先后
-  return rank(all, q);
+  // 服务器来源（中文资料更准）排前面，排序时同分保持这个先后
+  const ranked = rank(all, q);
+  if (ranked.length) cache.set(key, ranked);
+  return ranked;
 }
 
 /** 选中的封面在手机上下载并压缩，随修改一起上传；下载不了（来源不允许跨域）就交给服务器去取 */
