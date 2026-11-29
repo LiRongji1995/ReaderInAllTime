@@ -53,11 +53,11 @@
 
 ## 2026
 
-<sub>READ&nbsp; 8 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 18</sub>
+<sub>READ&nbsp; 8 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 20</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-stats-dark.svg">
-  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 3、思想 2、历史 1、推理 1、经济 1；看过的电影：战争 7、犯罪 5、奇幻 3、剧情 2、科幻 1">
+  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 3、思想 2、历史 1、推理 1、经济 1；看过的电影：战争 8、犯罪 5、奇幻 3、剧情 2、科幻 1、悬疑 1">
 </picture>
 
 #### Read · 读过的书
@@ -89,6 +89,17 @@
 
 </details>
 
+<details>
+<summary><sub>&nbsp;展开另外 2 部 &nbsp;·&nbsp; No. 19 – 20</sub></summary>
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-films-3-dark.svg">
+  <img src="./assets/walls/2026-films-3-light.svg" width="100%" alt="2026 看过的电影（No. 19–20）：《天与地》、《天城山奇案》">
+</picture>
+
+</details>
+
 <br>
 
 <p align="center">
@@ -113,7 +124,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/watchlist-films-1-dark.svg">
-  <img src="./assets/walls/watchlist-films-1-light.svg" width="100%" alt="想看的电影（No. 01–04）：《阿拉伯的劳伦斯》、《宾虚》、《天与地》、《天城山奇案》">
+  <img src="./assets/walls/watchlist-films-1-light.svg" width="100%" alt="想看的电影（No. 01–03）：《阿拉伯的劳伦斯》、《宾虚》、《奥本海默》">
 </picture>
 
 <br>
