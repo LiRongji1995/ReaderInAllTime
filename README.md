@@ -106,7 +106,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-games-1-dark.svg">
-  <img src="./assets/walls/2026-games-1-light.svg" width="100%" alt="2026 玩过的游戏（No. 01–09）：《全面战争：战锤3》、《全面战争：战锤2》、《全面战争：战锤》、《全面战争：阿提拉》、《全面战争：罗马2 - 帝皇版》、《中世纪2：全面战争》、《罗马：全面战争》、《《命令与征服：红色警戒 2 及尤里的复仇》》、《Counter-Strike 2》">
+  <img src="./assets/walls/2026-games-1-light.svg" width="100%" alt="2026 玩过的游戏（No. 01–09）：《全面战争：战锤3》、《全面战争：战锤2》、《全面战争：战锤》、《全面战争：阿提拉》、《全面战争：罗马2 - 帝皇版》、《中世纪2：全面战争》、《罗马：全面战争》、《命令与征服：红色警戒 2 及尤里的复仇》、《Counter-Strike 2》">
 </picture>
 
 <br>
