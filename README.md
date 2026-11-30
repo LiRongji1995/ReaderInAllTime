@@ -53,11 +53,11 @@
 
 ## 2026
 
-<sub>READ&nbsp; 8 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 20 &nbsp;&nbsp;·&nbsp;&nbsp; PLAYED&nbsp; 8</sub>
+<sub>READ&nbsp; 8 &nbsp;&nbsp;·&nbsp;&nbsp; WATCHED&nbsp; 20 &nbsp;&nbsp;·&nbsp;&nbsp; PLAYED&nbsp; 9</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-stats-dark.svg">
-  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 3、思想 2、历史 1、推理 1、经济 1；看过的电影：战争 8、犯罪 5、奇幻 3、剧情 2、科幻 1、悬疑 1；玩过的游戏：未分类 8">
+  <img src="./assets/walls/2026-stats-light.svg" width="100%" alt="2026 分类统计 —— 读过的书：文学 3、思想 2、历史 1、推理 1、经济 1；看过的电影：战争 8、犯罪 5、奇幻 3、剧情 2、科幻 1、悬疑 1；玩过的游戏：未分类 9">
 </picture>
 
 #### Read · 读过的书
@@ -106,7 +106,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/2026-games-1-dark.svg">
-  <img src="./assets/walls/2026-games-1-light.svg" width="100%" alt="2026 玩过的游戏（No. 01–08）：《全面战争：战锤3》、《全面战争：战锤2》、《全面战争：战锤》、《全面战争：阿提拉》、《全面战争：罗马2 - 帝皇版》、《中世纪2：全面战争》、《罗马：全面战争》、《《命令与征服：红色警戒 2 及尤里的复仇》》">
+  <img src="./assets/walls/2026-games-1-light.svg" width="100%" alt="2026 玩过的游戏（No. 01–09）：《全面战争：战锤3》、《全面战争：战锤2》、《全面战争：战锤》、《全面战争：阿提拉》、《全面战争：罗马2 - 帝皇版》、《中世纪2：全面战争》、《罗马：全面战争》、《《命令与征服：红色警戒 2 及尤里的复仇》》、《Counter-Strike 2》">
 </picture>
 
 <br>
