@@ -6,6 +6,7 @@ const GROUPS = [
   { key: 'book', label: '书', tile: '读过', unit: '本', verb: '读了', color: 'var(--sage)', match: (k) => k === 'book' },
   { key: 'film', label: '电影', tile: '看过', unit: '部', verb: '看了', color: 'var(--orange)', match: (k) => k === 'film' },
   { key: 'tv', label: '剧', tile: '追完', unit: '部', verb: '追了', color: 'var(--faint)', match: (k) => k === 'tv' },
+  { key: 'game', label: '游戏', tile: '玩过', unit: '款', verb: '玩了', color: '#A79BB8', match: (k) => k === 'game' },
   { key: 'music', label: '音乐', tile: '听过', unit: '首', verb: '听了', color: 'var(--blue)', match: isMusic },
 ];
 
@@ -49,13 +50,8 @@ export function renderStats() {
   const dist = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5].map((v) => [`${v.toFixed(1)} 星`, rated.filter((it) => it.rating === v).length]).filter(([, n]) => n);
   const ratingPanel = rated.length ? `<div class="panel"><h4>评分<small>平均 ${avg.toFixed(1)}</small></h4>${bars(dist, 'var(--orange)')}</div>` : '';
 
-  const dated = items.filter((it) => it.date);
-  const months = Array.from({ length: 12 }, (_, m) => dated.filter((it) => Number(it.date.slice(5, 7)) === m + 1).length);
-  const maxM = Math.max(...months, 1);
-  const monthPanel = year !== 'all' && dated.length ? `<div class="panel"><h4>每月<small>${dated.length} 个有完成日期</small></h4>
-    <div class="cols">${months.map((n, m) => `<div><span>${n || ''}</span><i class="${n ? '' : 'zero'}" style="height:${Math.max(3, (n / maxM) * 80)}px"></i><span>${m + 1}</span></div>`).join('')}</div></div>` : '';
 
-  $('#stats').innerHTML = `<div class="tiles">${tiles}</div>${recap}${panels}${ratingPanel}${monthPanel}`;
+  $('#stats').innerHTML = `<div class="tiles">${tiles}</div>${recap}${panels}${ratingPanel}`;
 }
 
 export function initStats() {

@@ -1,6 +1,7 @@
 // 按名字搜封面和基本信息。全部是无需 API Key 的公开接口：
 //   书    微信读书搜索（含起点等网络小说）+ 豆瓣读书联想（Apple Books 由手机端直接查，见 public/js/catalog.js）
 //   电影  中文维基百科搜索（容错、认中文片名）→ 对应英文条目的海报与年份 + 豆瓣电影联想 + 英文维基百科
+//   游戏  Steam 商店搜索（竖版封面）+ 中文维基百科（主机游戏）
 //   音乐  QQ 音乐搜索（华语最全，简体歌名）；Apple 由手机端直接查（Cloudflare 的 IP 会被 Apple 限流）
 // 想接入 TMDB 等需要 Key 的来源时，在 PROVIDERS 里加一项即可。
 
@@ -54,6 +55,37 @@ export async function wereadCategory(cat, index = 0, fetchImpl = fetch) {
   return { results: parseWeread(j), more: !!j.hasMore };
 }
 
+/** Steam 商店搜索：用竖版「库」封面（600×900） */
+const STEAM_ART = (id) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}/library_600x900.jpg`;
+// 新游戏 / 未发售的游戏常常还没有竖版封面：退而用 Steam 自己给出的横版图（新图的地址里带哈希，不能自己拼）
+export function parseSteam(json) {
+  return (json?.items || []).filter((i) => i.type === 'app' || !i.type).map((i, pos) => ({
+    _pos: pos,
+    source: 'Steam',
+    title: String(i.name || '').trim(),
+    creator: '',
+    year: '',
+    cover: STEAM_ART(i.id),
+    fallback: i.tiny_image || '',
+    link: `https://store.steampowered.com/app/${i.id}`,
+    extra: '',
+    category: '',
+  })).filter((r) => r.title);
+}
+
+/** Steam 首页的榜单：热销 / 新品 / 特惠 */
+export async function steamFeatured(list, fetchImpl = fetch) {
+  if (!['top_sellers', 'new_releases', 'specials'].includes(list)) throw Object.assign(new Error('榜单不对'), { status: 400 });
+  const j = await getJson(fetchImpl, 'https://store.steampowered.com/api/featuredcategories?cc=CN&l=schinese');
+  const seen = new Set();
+  const results = (j?.[list]?.items || []).filter((i) => i.id && !seen.has(i.id) && seen.add(i.id)).map((i, pos) => ({
+    _pos: pos, source: 'Steam', title: i.name, creator: '', year: '', cover: STEAM_ART(i.id), fallback: i.header_image || i.large_capsule_image || '',
+    link: `https://store.steampowered.com/app/${i.id}`, extra: '', category: '',
+    score: i.discount_percent ? `-${i.discount_percent}%` : '',
+  }));
+  return { results, more: false };
+}
+
 /** QQ 音乐搜索：歌名、歌手、专辑、发行年份，封面按专辑 mid 拼 */
 export function parseQQMusic(json) {
   const list = json?.data?.song?.list || [];
@@ -96,14 +128,15 @@ export function parseZhWikiSearch(json) {
     .map((p) => ({ zh: p.varianttitles?.['zh-cn'] || p.title, en: p.langlinks?.[0]?.title || '', thumb: p.thumbnail?.source || '', desc: p.description || '' }));
 }
 
-const cleanZhTitle = (t) => t.replace(/\s*[（(][^）)]*(电影|電影|影片|电视剧|電視劇|剧集|劇集|film|series)[^）)]*[）)]\s*$/i, '').trim();
+const cleanZhTitle = (t) => t.replace(/\s*[（(][^）)]*(电影|電影|影片|电视剧|電視劇|剧集|劇集|游戏|遊戲|电子游戏|film|series|video game)[^）)]*[）)]\s*$/i, '').trim();
 const isFilm = (zh, en, desc) => /电影|電影|影片/.test(zh.desc + zh.zh) || /\bfilm\b/i.test(en + ' ' + (desc || ''));
+const isGame = (zh, en, desc) => /游戏|遊戲/.test(zh.desc + zh.zh) || /\bvideo game\b|\bgame\b/i.test(en + ' ' + (desc || ''));
 const isSeries = (zh, en, desc) => /电视剧|電視劇|剧集|劇集|连续剧|連續劇/.test(zh.desc + zh.zh) || /\b(tv|television|web|streaming)\b.*\bseries\b|\bminiseries\b|\bdrama\b|\bsitcom\b/i.test(en + ' ' + (desc || ''));
 
 /** 两步：中文维基找到电影 / 剧集条目 → 英文条目取海报与年份 */
 async function zhWikiFilms(fetchImpl, q, kind = 'film') {
-  const keyword = kind === 'tv' ? '电视剧' : '电影';
-  const matches = kind === 'tv' ? isSeries : isFilm;
+  const keyword = { tv: '电视剧', game: '游戏' }[kind] || '电影';
+  const matches = { tv: isSeries, game: isGame }[kind] || isFilm;
   const zh = parseZhWikiSearch(await getJson(fetchImpl, WIKI('zh.wikipedia.org', {
     action: 'query', generator: 'search', gsrsearch: `${q} ${keyword}`, gsrlimit: '8', prop: 'langlinks|pageimages|description|info',
     inprop: 'varianttitles', lllang: 'en', piprop: 'thumbnail', pithumbsize: '500', pilicense: 'any',
@@ -119,8 +152,8 @@ async function zhWikiFilms(fetchImpl, q, kind = 'film') {
   }
   return zh.filter((p) => matches(p, p.en, en.get(p.en)?.description)).map((p) => {
     const e = en.get(p.en);
-    const year = (p.en.match(/\((\d{4})(?: [^)]*)? (?:film|TV series)\)/) || (e?.description || '').match(/\b(1[89]\d\d|20\d\d)\b/) || [])[1] || '';
-    return { source: '维基百科', title: cleanZhTitle(p.zh), creator: '', year, cover: e?.thumbnail?.source || p.thumb, link: `https://zh.wikipedia.org/wiki/${encodeURIComponent(p.zh)}`, extra: p.en.replace(/ \([^)]*(?:film|TV series|series)\)$/, '') };
+    const year = (p.en.match(/\((\d{4})(?: [^)]*)? (?:film|TV series|video game)\)/) || (e?.description || '').match(/\b(1[89]\d\d|20\d\d)\b/) || [])[1] || '';
+    return { source: '维基百科', title: cleanZhTitle(p.zh), creator: '', year, cover: e?.thumbnail?.source || p.thumb, link: `https://zh.wikipedia.org/wiki/${encodeURIComponent(p.zh)}`, extra: p.en.replace(/ \([^)]*(?:film|TV series|series|video game|game)\)$/, '') };
   }).filter((r) => r.cover);
 }
 
@@ -146,6 +179,10 @@ const PROVIDERS = {
     (f, q) => zhWikiFilms(f, q, 'tv'),
     (f, q) => getJson(f, `https://movie.douban.com/j/subject_suggest?q=${encodeURIComponent(q)}`, { Referer: 'https://movie.douban.com/' }).then((j) => parseDouban(j, 'film')),
   ],
+  game: [
+    (f, q) => getJson(f, `https://store.steampowered.com/api/storesearch/?l=schinese&cc=CN&term=${encodeURIComponent(q)}`).then(parseSteam),
+    (f, q) => zhWikiFilms(f, q, 'game'),
+  ],
   song: [
     (f, q) => getJson(f, `https://c.y.qq.com/soso/fcgi-bin/client_search_cp?format=json&n=20&p=1&w=${encodeURIComponent(q)}`, { Referer: 'https://y.qq.com/' }).then(parseQQMusic),
   ],
@@ -166,7 +203,7 @@ export async function lookup(kind, q, fetchImpl = fetch) {
 }
 
 // ---------- 下载封面 ----------
-const IMAGE_HOSTS = /(^|\.)(doubanio\.com|mzstatic\.com|wikimedia\.org|tmdb\.org|themoviedb\.org|weread\.qq\.com|myqcloud\.com|gtimg\.cn)$/;
+const IMAGE_HOSTS = /(^|\.)(doubanio\.com|mzstatic\.com|wikimedia\.org|tmdb\.org|themoviedb\.org|weread\.qq\.com|myqcloud\.com|gtimg\.cn|steamstatic\.com)$/;
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 export async function fetchCover(url, fetchImpl = fetch) {

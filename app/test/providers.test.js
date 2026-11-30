@@ -93,3 +93,19 @@ describe('qq music', () => {
     expect(out[0]).toMatchObject({ source: 'QQ音乐', title: '犯贱', creator: '徐良 & 阿悄', year: '2010', extra: '犯贱', cover: 'https://y.gtimg.cn/music/photo_new/T002R500x500M000003e3ohO0HKzIL.jpg' });
   });
 });
+
+describe('games', () => {
+  it('steam search → portrait library art, skips non-apps', async () => {
+    const { parseSteam } = await import('../src/lookup.js');
+    const out = parseSteam({ items: [{ type: 'app', id: 2358720, name: '黑神话：悟空' }, { type: 'sub', id: 1, name: 'Bundle' }] });
+    expect(out).toEqual([expect.objectContaining({ source: 'Steam', title: '黑神话：悟空', cover: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/library_600x900.jpg' })]);
+  });
+  it('steam featured lists are validated and deduplicated', async () => {
+    const { steamFeatured } = await import('../src/lookup.js');
+    const fake = async () => new Response(JSON.stringify({ top_sellers: { items: [{ id: 1, name: 'A' }, { id: 1, name: 'A' }, { id: 2, name: 'B', discount_percent: 40 }] } }));
+    const r = await steamFeatured('top_sellers', fake);
+    expect(r.results.map((x) => x.title)).toEqual(['A', 'B']);
+    expect(r.results[1].score).toBe('-40%');
+    await expect(steamFeatured('../x', fake)).rejects.toThrow();
+  });
+});

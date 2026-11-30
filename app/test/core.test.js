@@ -48,7 +48,7 @@ describe('applyOps', () => {
   it('rejects bad values', () => {
     expect(() => applyOps(base(), [{ type: 'upsert', item: { id: 'aaaa0002', rating: '4.3' } }])).toThrow(ValidationError);
     expect(() => applyOps(base(), [{ type: 'upsert', item: { id: 'aaaa0002', list: 'someday' } }])).toThrow(ValidationError);
-    expect(() => applyOps(base(), [{ type: 'upsert', item: { id: 'cccc0001', list: '2026', kind: 'game', title: 'X' } }])).toThrow(ValidationError);
+    expect(() => applyOps(base(), [{ type: 'upsert', item: { id: 'cccc0001', list: '2026', kind: 'boardgame', title: 'X' } }])).toThrow(ValidationError);
     expect(() => applyOps(base(), [{ type: 'upsert', item: { id: '../x', title: 'X' } }])).toThrow(ValidationError);
   });
 

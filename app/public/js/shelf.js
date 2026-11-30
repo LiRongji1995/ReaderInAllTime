@@ -3,8 +3,7 @@ import { $, $$, esc, state, statusOf, stars, coverHtml, kindMatches, metaLine } 
 import { openItem } from './item.js';
 import { refresh } from './data.js';
 
-const ORDER = { book: 0, film: 1, tv: 2, song: 3, album: 4 };
-const monthOf = (it) => (it.date ? Number(it.date.slice(5, 7)) : 0);
+const ORDER = { book: 0, film: 1, tv: 2, song: 3, album: 4, game: 5 };
 
 function base() {
   const f = state.filter;
@@ -27,7 +26,7 @@ function card(it) {
 }
 
 const grid = (items) => `<div class="grid">${items.map(card).join('')}</div>`;
-const KIND_LABEL = [['book', '书'], ['film', '电影'], ['tv', '剧集'], ['music', '音乐']];
+const KIND_LABEL = [['book', '书'], ['film', '电影'], ['tv', '剧集'], ['music', '音乐'], ['game', '游戏']];
 const inGroup = (g, k) => (g === 'music' ? k === 'song' || k === 'album' : g === k);
 
 /** 「全部」里按 书 / 电影 / 音乐 分块：方形唱片和竖版封面不挤在同一行 */
@@ -48,16 +47,6 @@ function renderTimeline(done) {
     <button class="chip ${f.year === 'all' ? 'on' : ''}" data-year="all">全部</button>
     ${years.map((y) => `<button class="chip ${f.year === y ? 'on' : ''}" data-year="${y}">${y}</button>`).join('')}
   </div>`;
-  if (f.year !== 'all') {
-    const inYear = done.filter((it) => it.list === f.year);
-    const has = new Set(inYear.map(monthOf).filter(Boolean));
-    if (has.size) {
-      html += `<div class="chips months" role="tablist" aria-label="月份">
-        <button class="chip ${!f.month ? 'on' : ''}" data-month="0">全年</button>
-        ${Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<button class="chip ${f.month === m ? 'on' : ''}" data-month="${m}" ${has.has(m) ? '' : 'disabled'}>${m} 月</button>`).join('')}
-      </div>`;
-    } else f.month = 0;
-  }
   el.innerHTML = html;
   el.querySelector('.chip.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 }
@@ -80,7 +69,7 @@ export function renderShelf() {
   renderTimeline(items);
   items = search(items);
   if (f.status === 'done' && !f.q) {
-    if (f.year !== 'all') items = items.filter((it) => it.list === f.year && (!f.month || monthOf(it) === f.month));
+    if (f.year !== 'all') items = items.filter((it) => it.list === f.year);
   }
   if (!items.length) {
     el.innerHTML = `<p class="quiet">${f.q ? `没有找到「${esc(f.q)}」` : '暂无'}</p>`;
@@ -107,8 +96,7 @@ export function initShelf() {
   });
   $('#timeline').addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b || b.disabled) return;
-    if (b.dataset.year) { state.filter.year = b.dataset.year; state.filter.month = 0; }
-    if (b.dataset.month) state.filter.month = Number(b.dataset.month);
+    if (b.dataset.year) state.filter.year = b.dataset.year;
     renderShelf();
   });
   $('#shelf').addEventListener('click', (e) => {

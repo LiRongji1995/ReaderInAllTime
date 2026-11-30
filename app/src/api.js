@@ -3,7 +3,7 @@
 import { parseCsv, serializeCsv } from './csv.js';
 import { applyOps, commitMessage, toItem, ValidationError } from './library.js';
 import { ConflictError } from './store-github.js';
-import { lookup, fetchCover, decodeDataUrl, wereadCategory } from './lookup.js';
+import { lookup, fetchCover, decodeDataUrl, wereadCategory, steamFeatured } from './lookup.js';
 import { parseQuick } from './quick.js';
 
 const CSV_PATH = 'data/library.csv';
@@ -72,9 +72,15 @@ async function resolveCovers(ops, fetchImpl) {
     let img;
     try {
       img = op.cover.dataUrl ? decodeDataUrl(op.cover.dataUrl) : await fetchCover(op.cover.url, fetchImpl);
-    } catch (e) {
+    } catch {
+      // 主图取不到（比如新游戏还没有竖版封面）就试备用图
+      if (op.cover.fallback) {
+        try { img = await fetchCover(op.cover.fallback, fetchImpl); } catch { /* 两个都不行就不要封面 */ }
+      }
+    }
+    if (!img) {
       // 封面取不到不该连累条目本身：照常保存，只是没有封面（之后可以在详情里换）
-      console.warn(`cover skipped for ${id}: ${e.message}`);
+      console.warn(`cover skipped for ${id}`);
       continue;
     }
     const path = `assets/library/${id}-${Date.now().toString(36)}.${img.ext}`;
@@ -159,6 +165,10 @@ export async function handle(request, env, store, { fetchImpl = fetch, imageCach
 
     if (path === '/api/discover/books' && request.method === 'GET') {
       return json(await wereadCategory(url.searchParams.get('cat'), Number(url.searchParams.get('index') || 0), fetchImpl));
+    }
+
+    if (path === '/api/discover/games' && request.method === 'GET') {
+      return json(await steamFeatured(url.searchParams.get('list') || 'top_sellers', fetchImpl));
     }
 
     if (path === '/api/quick' && request.method === 'POST') {

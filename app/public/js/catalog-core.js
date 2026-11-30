@@ -57,7 +57,7 @@ export function rank(results, q) {
     if (c && c.includes(nq)) return 2;
     return overlap(full) >= 0.5 ? 2.5 : 3;
   };
-  const NOISE = /karaoke|instrumental|伴奏|翻唱|cover|lullaby|rockabye|music box|8-bit|tribute|made famous|in the style of|workout|bpm|lounge version|dj.?版|女声版|女聲版/i;
+  const NOISE = /karaoke|instrumental|伴奏|翻唱|cover|lullaby|rockabye|music box|8-bit|tribute|made famous|in the style of|workout|bpm|lounge version|dj.?版|女声版|女聲版|\bdemo\b|soundtrack|原声|\bost\b|\bdlc\b|season pass|artbook|设定集/i;
   const VARIANT = /live|remix|acoustic|version|edit|remaster|demo|mix|版/i;
   const tier = (r) => {
     const all = `${r.title} ${r.creator} ${r.extra}`;

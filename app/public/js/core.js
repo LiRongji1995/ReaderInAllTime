@@ -3,13 +3,13 @@
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-export const KIND_ZH = { book: '书', film: '电影', tv: '剧集', song: '单曲', album: '专辑' };
-export const UNIT = { book: '本', film: '部', tv: '部', song: '首', album: '张' };
+export const KIND_ZH = { book: '书', film: '电影', tv: '剧集', game: '游戏', song: '单曲', album: '专辑' };
+export const UNIT = { book: '本', film: '部', tv: '部', game: '款', song: '首', album: '张' };
 export const VERB = {
-  book: ['想读', '在读', '读过'], film: ['想看', '在看', '看过'], tv: ['想追', '在追', '追完'],
+  book: ['想读', '在读', '读过'], film: ['想看', '在看', '看过'], tv: ['想追', '在追', '追完'], game: ['想玩', '在玩', '玩过'],
   song: ['想听', '在听', '听过'], album: ['想听', '在听', '听过'],
 };
-export const CREATOR_LABEL = { book: '作者', film: '导演', tv: '主创', song: '歌手', album: '歌手' };
+export const CREATOR_LABEL = { book: '作者', film: '导演', tv: '主创', game: '开发商', song: '歌手', album: '歌手' };
 export const isMusic = (k) => k === 'song' || k === 'album';
 export const kindMatches = (filter, k) => filter === 'all' || filter === k || (filter === 'music' && isMusic(k));
 

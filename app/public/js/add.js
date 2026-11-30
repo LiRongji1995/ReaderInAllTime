@@ -5,8 +5,8 @@ import { openSheet } from './sheet.js';
 import { searchCatalog } from './catalog.js';
 import { renderDiscover } from './discover.js';
 
-const LABEL = { book: '书', film: '电影', tv: '剧集', song: '音乐' };
-const PLACEHOLDER = { book: '书名或作者', film: '片名', tv: '剧名', song: '歌名或歌手' };
+const LABEL = { book: '书', film: '电影', tv: '剧集', song: '音乐', game: '游戏' };
+const PLACEHOLDER = { book: '书名或作者', film: '片名', tv: '剧名', song: '歌名或歌手', game: '游戏名' };
 
 export function openAdd() {
   const f = state.filter.kind;
@@ -44,7 +44,7 @@ export function openAdd() {
     const dupe = state.items.find((it) => it.title === q && (it.kind === kind || (isMusic(kind) && isMusic(it.kind))));
     return (dupe ? `<p class="add-hint" style="margin-top:0">文库里已经有《${esc(dupe.title)}》了</p>` : '')
       + `<div class="results sr">${results.map((r, i) => `<button type="button" class="result ${isMusic(kind) ? 'square' : ''}" data-i="${i}">
-          <img src="${esc(r.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+          <img src="${esc(r.cover)}" data-fb="${esc(r.fallback || '')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb}else{this.style.visibility='hidden'}">
           <span class="txt"><b>${esc(r.title)}</b><small>${esc([r.creator, r.extra, r.year].filter(Boolean).join(' · '))}</small></span>
           <span class="src">${esc(r.source)}</span></button>`).join('')}</div>`;
   }
@@ -92,7 +92,7 @@ export function openAdd() {
         if (r) {
           const hit = results[Number(r.dataset.i)];
           sheet.close(true);
-          openNew({ kind, title: hit.title, creator: hit.creator, year: hit.year, cover: hit.cover, category: hit.category || '', ...(sheet._preset || {}) });
+          openNew({ kind, title: hit.title, creator: hit.creator, year: hit.year, cover: hit.cover, fallback: hit.fallback, category: hit.category || '', ...(sheet._preset || {}) });
         }
       };
       mountDiscover();
@@ -114,7 +114,7 @@ export function openAdd() {
           quick = false;
           sheet.render(html());
           $('#add-q', el).value = p.title;
-          await search(p.title, { status: p.status, rating: p.rating, date: p.date, review: p.review });
+          await search(p.title, { status: p.status, rating: p.rating, year_done: p.date ? p.date.slice(0, 4) : '', review: p.review });
         } catch (err) {
           toast(err.message, 3500);
           btn.disabled = false; btn.textContent = '识别';

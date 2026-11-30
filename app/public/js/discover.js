@@ -26,9 +26,10 @@ const MUSIC = {
   ja: { store: 'jp', top: 27, pop: 27, rock: 21, folk: 10, hiphop: 18, rnb: 15, country: 6, edm: 7, love: { term: 'ラブソング' } },
   ko: { store: 'tw', top: 51, pop: 51, rock: 1249, hiphop: 1242, rnb: { term: 'K-R&B' }, folk: { term: '인디 포크' }, country: { term: 'korean ballad' }, edm: { term: 'K-pop EDM' }, love: { term: '사랑 발라드' } },
 };
+const GAME_LISTS = [['top_sellers', '热销'], ['new_releases', '新品'], ['specials', '特惠']];
 const DECADES = [['all', '全部年代'], ['2020', '20年代'], ['2010', '10年代'], ['2000', '00年代'], ['1990', '90年代'], ['1980', '80年代'], ['old', '更早']];
 
-const ui = { book: { cat: '800000' }, film: { region: 'all', decade: 'all', genre: 'all' }, tv: { region: 'all', decade: 'all', genre: 'all' }, song: { lang: 'zh', style: 'top' } };
+const ui = { book: { cat: '800000' }, film: { region: 'all', decade: 'all', genre: 'all' }, tv: { region: 'all', decade: 'all', genre: 'all' }, song: { lang: 'zh', style: 'top' }, game: { list: 'top_sellers' } };
 let screen = null; // 片库（缓存在内存里）
 
 // ---------- 工具 ----------
@@ -83,6 +84,10 @@ function favourites(kinds, key) {
 }
 
 async function recommend(kind) {
+  if (kind === 'game') {
+    const d = await api('/api/discover/games?list=top_sellers');
+    return notOwned('game', d.results).slice(0, 15).map((r) => ({ ...r, reason: 'Steam 热销' }));
+  }
   if (kind === 'film' || kind === 'tv') {
     const s = await loadScreen();
     const label2key = Object.fromEntries(Object.entries(s.genres).map(([k, v]) => [v, k]));
@@ -115,6 +120,10 @@ function chips(name, options, value) {
 }
 
 async function browse(kind, page) {
+  if (kind === 'game') {
+    const d = await api(`/api/discover/games?list=${ui.game.list}`);
+    return { list: notOwned('game', d.results), more: false };
+  }
   if (kind === 'book') {
     const d = await api(`/api/discover/books?cat=${ui.book.cat}&index=${page * 20}`);
     return { list: notOwned('book', d.results), more: d.more };
@@ -135,6 +144,7 @@ async function browse(kind, page) {
 
 function facetsHtml(kind) {
   if (kind === 'book') return chips('cat', BOOK_CATS, ui.book.cat);
+  if (kind === 'game') return chips('list', GAME_LISTS, ui.game.list);
   if (kind === 'song') return chips('lang', LANGS, ui.song.lang) + chips('style', STYLES, ui.song.style);
   const f = ui[kind];
   const regions = [['all', '全部地区'], ...Object.entries(screen?.regions || {})];
@@ -144,7 +154,7 @@ function facetsHtml(kind) {
 
 function rowHtml(r, i, kind) {
   return `<div class="result disc-row ${isMusic(kind) || kind === 'song' ? 'square' : ''}" data-i="${i}">
-    <img src="${esc(r.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+    <img src="${esc(r.cover)}" data-fb="${esc(r.fallback || '')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb}else{this.style.visibility='hidden'}">
     <span class="txt"><b>${esc(r.title)}</b><small>${esc([r.extra, r.creator, r.year].filter(Boolean).join(' · '))}</small>${r.score ? `<em class="badge">${esc(r.score)}</em>` : ''}</span>
     <button type="button" class="quick-add" data-add="${i}" aria-label="加入想要">＋</button>
   </div>`;
@@ -168,12 +178,12 @@ export function renderDiscover(el, kind, onPick) {
     <div id="facets"></div>
     <div id="disc-list"><div class="spinner"></div></div>`;
 
-  const prefill = (r) => ({ kind, title: r.title, creator: r.creator, year: r.year, cover: r.cover, category: r.category || '', status: 'want' });
+  const prefill = (r) => ({ kind, title: r.title, creator: r.creator, year: r.year, cover: r.cover, fallback: r.fallback, category: r.category || '', status: 'want' });
 
   async function quickAdd(r, btn) {
     btn.disabled = true; btn.textContent = '✓';
     const item = { id: newId(), list: 'watchlist', kind, title: r.title, creator: r.creator || '', year: /^\d{4}$/.test(r.year) ? r.year : '', category: r.category || '', rating: '', date: '', review: '' };
-    const cover = await prepareCover({ url: r.cover });
+    const cover = await prepareCover({ url: r.cover, fallback: r.fallback });
     queue({ type: 'upsert', item, cover });
     toast(`《${r.title}》已加入想要清单`);
   }
@@ -183,7 +193,7 @@ export function renderDiscover(el, kind, onPick) {
       recs = await recommend(kind);
       if (!alive()) return;
       $('#recs', el).innerHTML = recs.length
-        ? recs.map((r, i) => `<button type="button" class="hcard ${kind === 'song' ? 'square' : ''}" data-rec="${i}"><img src="${esc(r.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer"><b>${esc(r.title)}</b><small>${esc(r.reason || r.creator)}</small></button>`).join('')
+        ? recs.map((r, i) => `<button type="button" class="hcard ${kind === 'song' ? 'square' : ''}" data-rec="${i}"><img src="${esc(r.cover)}" data-fb="${esc(r.fallback || '')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb}else{this.style.visibility='hidden'}"><b>${esc(r.title)}</b><small>${esc(r.reason || r.creator)}</small></button>`).join('')
         : '<p class="add-hint">多记录几条、打几个分，推荐会更准</p>';
     } catch {
       if (alive()) $('#recs', el).innerHTML = '<p class="add-hint">推荐暂时加载不出来</p>';

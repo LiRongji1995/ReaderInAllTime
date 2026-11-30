@@ -43,8 +43,13 @@ export async function searchCatalog(kind, q) {
 /** 选中的封面在手机上下载并压缩，随修改一起上传；下载不了（来源不允许跨域）就交给服务器去取 */
 export async function prepareCover(cover) {
   if (!cover?.url) return cover;
+  const got = await toDataUrl(cover.url) || (cover.fallback && await toDataUrl(cover.fallback));
+  return got ? { dataUrl: got } : cover;
+}
+
+async function toDataUrl(url) {
   try {
-    const res = await fetch(cover.url, { mode: 'cors', referrerPolicy: 'no-referrer' });
+    const res = await fetch(url, { mode: 'cors', referrerPolicy: 'no-referrer' });
     if (!res.ok) throw new Error(String(res.status));
     const bmp = await createImageBitmap(await res.blob());
     const scale = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
@@ -52,8 +57,8 @@ export async function prepareCover(cover) {
     c.width = Math.round(bmp.width * scale);
     c.height = Math.round(bmp.height * scale);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    return { dataUrl: c.toDataURL('image/jpeg', 0.86) };
+    return c.toDataURL('image/jpeg', 0.86);
   } catch {
-    return cover;
+    return '';
   }
 }
