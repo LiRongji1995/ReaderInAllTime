@@ -45,6 +45,12 @@ describe('applyOps', () => {
     expect(summary[0]).toBe('更新《宾虚》：评分 5，→ 2026，日期');
   });
 
+  it('strips 书名号 wrapped around a whole title', () => {
+    const { records, summary } = applyOps(base(), [{ type: 'upsert', item: { id: 'bbbb0002', list: '2026', kind: 'game', title: '《红色警戒 2》' } }]);
+    expect(records.at(-1).title).toBe('红色警戒 2');
+    expect(summary).toEqual(['添加《红色警戒 2》']);
+  });
+
   it('rejects bad values', () => {
     expect(() => applyOps(base(), [{ type: 'upsert', item: { id: 'aaaa0002', rating: '4.3' } }])).toThrow(ValidationError);
     expect(() => applyOps(base(), [{ type: 'upsert', item: { id: 'aaaa0002', list: 'someday' } }])).toThrow(ValidationError);

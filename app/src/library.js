@@ -26,6 +26,7 @@ function clean(field, value) {
       if (!KINDS.includes(v)) throw new ValidationError(`kind 只能是 book / film / tv / song / album / game：${v}`);
       break;
     case 'title':
+      v = v.replace(/^《([^《》]+)》$/, '$1').trim(); // 书名号由界面加，存进表里的标题不带
       if (!v) throw new ValidationError('标题不能为空');
       break;
     case 'year':
