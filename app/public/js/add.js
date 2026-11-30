@@ -8,6 +8,28 @@ import { renderDiscover } from './discover.js';
 const LABEL = { book: '书', film: '电影', tv: '剧集', song: '音乐', game: '游戏' };
 const PLACEHOLDER = { book: '书名或作者', film: '片名', tv: '剧名', song: '歌名或歌手', game: '游戏名' };
 
+// 最近搜索：每个类别各记 10 条，只存在这台设备上（按回车搜索或从结果里选中时才记，打字过程中的半截词不记）
+const RECENT_KEY = 'rit_recent_search';
+const RECENT_MAX = 10;
+function loadRecent() {
+  try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || {}; } catch { return {}; }
+}
+function recentFor(kind) { return (loadRecent()[kind] || []).slice(0, RECENT_MAX); }
+function saveRecent(all) { try { localStorage.setItem(RECENT_KEY, JSON.stringify(all)); } catch { /* 无痕模式等：不记也没关系 */ } }
+function remember(kind, text) {
+  const t = String(text || '').trim();
+  if (!t || t.length > 60) return;
+  const all = loadRecent();
+  const low = t.toLowerCase();
+  all[kind] = [t, ...(all[kind] || []).filter((x) => x.toLowerCase() !== low)].slice(0, RECENT_MAX);
+  saveRecent(all);
+}
+function forget(kind, text) {
+  const all = loadRecent();
+  all[kind] = text == null ? [] : (all[kind] || []).filter((x) => x !== text);
+  saveRecent(all);
+}
+
 export function openAdd() {
   const f = state.filter.kind;
   let kind = f === 'music' ? 'song' : f === 'all' ? 'book' : f;
@@ -39,7 +61,7 @@ export function openAdd() {
 
   function resultsHtml() {
     if (busy) return '<div class="spinner"></div>';
-    if (results == null) return '<div id="discover"></div>';
+    if (results == null) return recentHtml() + '<div id="discover"></div>';
     if (!results.length) return `<p class="add-hint">没有找到「${esc(q)}」，可以手动填写。</p>`;
     const dupe = state.items.find((it) => it.title === q && (it.kind === kind || (isMusic(kind) && isMusic(it.kind))));
     return (dupe ? `<p class="add-hint" style="margin-top:0">文库里已经有《${esc(dupe.title)}》了</p>` : '')
@@ -49,7 +71,22 @@ export function openAdd() {
           <span class="src">${esc(r.source)}</span></button>`).join('')}</div>`;
   }
 
+  function recentHtml() {
+    const list = recentFor(kind);
+    if (!list.length) return '';
+    return `<div class="recent">
+      <div class="recent-h"><span>最近搜索</span><button type="button" class="link" data-act="recent-clear">清除</button></div>
+      <div class="recent-list">${list.map((t) => `<span class="recent-chip"><button type="button" data-recent="${esc(t)}">${esc(t)}</button><button type="button" class="x" data-recent-x="${esc(t)}" aria-label="删除这条记录">×</button></span>`).join('')}</div>
+    </div>`;
+  }
+
   const refreshResults = () => { const el = $('#add-results', sheet.el); if (el) { el.innerHTML = resultsHtml(); mountDiscover(); } };
+  function refreshRecent() {
+    const box = $('#add-results', sheet.el);
+    if (!box || results != null) return;
+    box.querySelector('.recent')?.remove();
+    box.insertAdjacentHTML('afterbegin', recentHtml());
+  }
   function mountDiscover() {
     const d = $('#discover', sheet.el);
     if (d && !d.dataset.on) {
@@ -84,6 +121,11 @@ export function openAdd() {
       el.onclick = (e) => {
         const act = e.target.closest('[data-act]')?.dataset.act;
         if (act === 'close') sheet.close();
+        if (act === 'recent-clear') { forget(kind); refreshRecent(); return; }
+        const rx = e.target.closest('[data-recent-x]');
+        if (rx) { forget(kind, rx.dataset.recentX); refreshRecent(); return; }
+        const rq = e.target.closest('[data-recent]');
+        if (rq) { const t = rq.dataset.recent; const inp = $('#add-q', el); inp.value = t; clearTimeout(timer); remember(kind, t); search(t); return; }
         if (act === 'manual') { sheet.close(true); openNew({ kind, title: q }); }
         if (act === 'quick') { quick = true; sheet.render(html()); $('#quick-text', el).focus({ preventScroll: true }); }
         const k = e.target.closest('#add-kind button')?.dataset.k;
@@ -91,6 +133,7 @@ export function openAdd() {
         const r = e.target.closest('.sr [data-i]');
         if (r) {
           const hit = results[Number(r.dataset.i)];
+          remember(kind, q);
           sheet.close(true);
           openNew({ kind, title: hit.title, creator: hit.creator, year: hit.year, cover: hit.cover, fallback: hit.fallback, category: hit.category || '', ...(sheet._preset || {}) });
         }
@@ -101,7 +144,7 @@ export function openAdd() {
       const later = () => { clearTimeout(timer); timer = setTimeout(() => search(qIn.value), 600); };
       qIn.addEventListener('input', (e) => { if (!e.isComposing) later(); });
       qIn.addEventListener('compositionend', later);
-      $('#add-search', el).addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); $('#add-q', el).blur(); search($('#add-q', el).value); });
+      $('#add-search', el).addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); $('#add-q', el).blur(); remember(kind, $('#add-q', el).value); search($('#add-q', el).value); });
       $('#quick-form', el)?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const text = $('#quick-text', el).value.trim();
