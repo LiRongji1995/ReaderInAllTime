@@ -1,5 +1,5 @@
 name: Refresh discovery list
-# 每周一更新一次「发现」用的影视片库（Wikidata + IMDb 评分 + 维基海报）
+# 每周一更新一次「发现」用的影视片库（Wikidata + IMDb 评分 + 维基海报）；改动本文件或脚本时也会立即运行一次
 on:
   schedule:
     - cron: '17 3 * * 1'
