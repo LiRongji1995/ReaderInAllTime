@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="372" viewBox="0 0 1000 372" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="406" viewBox="0 0 1000 406" role="img">
   <defs>
     <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
       <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity="0.55"/>
     </filter>
     <filter id="grey"><feColorMatrix type="saturate" values="0.08"/></filter>
   </defs>
-  <rect width="1000" height="372" rx="16" fill="#191817"/>
+  <rect width="1000" height="406" rx="16" fill="#191817"/>
   <text x="56.0" y="62" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" letter-spacing="4" fill="#9DAE98">READ</text>
   <text x="56.0" y="104" font-family="'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif" font-size="40" fill="#EDE6DC">8<tspan font-size="16" fill="#9C948A" dx="8">本</tspan></text>
   <text x="277.3333333333333" y="104" text-anchor="end" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">平均 <tspan fill="#D9A27C">★ 4.3</tspan> · 8 个评分</text>
@@ -30,8 +30,8 @@
   <rect x="166.0" y="257" width="23.8" height="10" rx="5" fill="#8FA08B"/>
   <text x="251.33333333333331" y="269" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">1</text>
   <text x="389.3333333333333" y="62" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" letter-spacing="4" fill="#9DAE98">WATCHED</text>
-  <text x="389.3333333333333" y="104" font-family="'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif" font-size="40" fill="#EDE6DC">20<tspan font-size="16" fill="#9C948A" dx="8">部</tspan></text>
-  <text x="610.6666666666666" y="104" text-anchor="end" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">平均 <tspan fill="#D9A27C">★ 4.1</tspan> · 8 个评分</text>
+  <text x="389.3333333333333" y="104" font-family="'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif" font-size="40" fill="#EDE6DC">21<tspan font-size="16" fill="#9C948A" dx="8">部</tspan></text>
+  <text x="610.6666666666666" y="104" text-anchor="end" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">平均 <tspan fill="#D9A27C">★ 4.1</tspan> · 9 个评分</text>
   <text x="389.3333333333333" y="133" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#EDE6DC">战争</text>
   <rect x="499.3333333333333" y="121" width="71.33333333333331" height="10" rx="5" fill="#2C2926"/>
   <rect x="499.3333333333333" y="121" width="71.3" height="10" rx="5" fill="#C9865A"/>
@@ -52,10 +52,14 @@
   <rect x="499.3333333333333" y="257" width="71.33333333333331" height="10" rx="5" fill="#2C2926"/>
   <rect x="499.3333333333333" y="257" width="8.9" height="10" rx="5" fill="#C9865A"/>
   <text x="584.6666666666666" y="269" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">1</text>
-  <text x="389.3333333333333" y="303" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#EDE6DC">悬疑</text>
+  <text x="389.3333333333333" y="303" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#EDE6DC">史诗</text>
   <rect x="499.3333333333333" y="291" width="71.33333333333331" height="10" rx="5" fill="#2C2926"/>
   <rect x="499.3333333333333" y="291" width="8.9" height="10" rx="5" fill="#C9865A"/>
   <text x="584.6666666666666" y="303" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">1</text>
+  <text x="389.3333333333333" y="337" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#EDE6DC">悬疑</text>
+  <rect x="499.3333333333333" y="325" width="71.33333333333331" height="10" rx="5" fill="#2C2926"/>
+  <rect x="499.3333333333333" y="325" width="8.9" height="10" rx="5" fill="#C9865A"/>
+  <text x="584.6666666666666" y="337" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">1</text>
   <text x="722.6666666666666" y="62" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" letter-spacing="4" fill="#9DAE98">PLAYED</text>
   <text x="722.6666666666666" y="104" font-family="'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif" font-size="40" fill="#EDE6DC">9<tspan font-size="16" fill="#9C948A" dx="8">款</tspan></text>
   <text x="944.0" y="104" text-anchor="end" font-family="-apple-system,'PingFang SC','Helvetica Neue','Segoe UI','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C948A">平均 <tspan fill="#D9A27C">★ 4.5</tspan> · 1 个评分</text>
