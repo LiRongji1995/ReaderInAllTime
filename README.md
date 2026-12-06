@@ -133,7 +133,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/walls/watchlist-films-1-dark.svg">
-  <img src="./assets/walls/watchlist-films-1-light.svg" width="100%" alt="想看的电影（No. 01–02）：《阿拉伯的劳伦斯》、《奥本海默》">
+  <img src="./assets/walls/watchlist-films-1-light.svg" width="100%" alt="想看的电影（No. 01–03）：《阿拉伯的劳伦斯》、《奥本海默》、《来自硫磺岛的信》">
 </picture>
 
 <br>
